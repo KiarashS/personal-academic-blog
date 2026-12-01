@@ -46,7 +46,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "gemoji": "^8.1.0",
     "globals": "17.14.0",
-    "hast-util-from-html": "2.0.3",
+    "hast-util-from-html": "2.1.0",
     "hast-util-to-string": "3.0.1",
     "highlight.js": "11.12.0",
     "node-tikzjax": "1.0.5",
