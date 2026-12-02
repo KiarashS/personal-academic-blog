@@ -918,7 +918,7 @@ export const siteConfig: SiteConfig = {
     // On: the build writes site.webmanifest and sw.js, and a browser offers to
     // install the site. Off writes neither and retires the worker a returning
     // reader still has. See the README.
-    enabled: true,
+    enabled: false,
     // The back button is worth keeping on a site made of links to its own
     // pages; 'standalone' drops it for a plain window.
     display: 'minimal-ui',
