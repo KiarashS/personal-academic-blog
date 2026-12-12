@@ -46,12 +46,19 @@ function HomeBody() {
     // transform being animated, so measured mid-transition it reports where
     // the panel is passing through rather than where it will rest.
     const place = (box: HTMLElement) => {
-      const { panel } = parts(box);
+      const { button, panel } = parts(box);
       if (!panel) return;
       const left = box.getBoundingClientRect().left + panel.offsetLeft;
       const over = left + panel.offsetWidth - (document.documentElement.clientWidth - EDGE);
       const shift = over > 0 ? -Math.min(over, left - EDGE) : 0;
       panel.style.setProperty('--latest-shift', `${Math.round(shift)}px`);
+      // The arrow on the panel's top edge points at the chevron, wherever the
+      // shift has moved the panel to.
+      if (button) {
+        const chevron = button.getBoundingClientRect();
+        const arrow = chevron.left + chevron.width / 2 - (left + shift);
+        panel.style.setProperty('--latest-arrow', `${Math.round(arrow)}px`);
+      }
     };
     // `data-closed` is a close the reader asked for, with Escape or a click,
     // while the pointer or the focus is still on it: it outranks the CSS that

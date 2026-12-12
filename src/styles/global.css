@@ -4271,12 +4271,16 @@ h1 + .author-card {
    moment, the fade included, which is the time a pointer needs to cross from
    the button to the list without it fading on the way. Only the visibility
    used to wait: the opacity went at once, so a pointer moving down into the
-   list saw it fade to under half and come back. */
+   list saw it fade to under half and come back.
+
+   Drawn like the butterfly's note (`.butterfly-note`): the same border,
+   corners, shadow and padding, an accent title, and an arrow, here on the top
+   edge pointing up at the chevron. */
 .latest-posts__panel {
   background: var(--bg);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 12%);
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
   display: block;
   font-family: var(--sans);
   font-size: 0.9rem;
@@ -4284,9 +4288,9 @@ h1 + .author-card {
   left: -0.75rem;
   line-height: 1.45;
   opacity: 0;
-  padding: 0.75rem 0.9rem 0.8rem;
+  padding: 0.8rem 0.95rem 0.85rem;
   position: absolute;
-  top: calc(100% + 0.45rem);
+  top: calc(100% + 0.6rem);
   transform: translate(var(--latest-shift, 0), -4px);
   transition:
     opacity 0.15s ease 0.1s,
@@ -4309,6 +4313,23 @@ h1 + .author-card {
   position: absolute;
 }
 
+/* The arrow: a square turned 45 degrees with two of its borders, half out of
+   the panel's top edge. `--latest-arrow` is the chevron's middle, set with
+   the shift in HomePage.tsx; without scripts, the chevron's place when the
+   panel is not shifted. */
+.latest-posts__panel::after {
+  background: var(--bg);
+  border-left: 1px solid var(--rule-strong);
+  border-top: 1px solid var(--rule-strong);
+  content: '';
+  height: 10px;
+  left: calc(var(--latest-arrow, calc(0.75rem + 0.45em)) - 5px);
+  position: absolute;
+  top: -6px;
+  transform: rotate(45deg);
+  width: 10px;
+}
+
 .latest-posts:hover .latest-posts__panel,
 .latest-posts:focus-within .latest-posts__panel,
 .latest-posts[data-open] .latest-posts__panel {
@@ -4325,12 +4346,12 @@ h1 + .author-card {
 }
 
 .latest-posts__title {
-  color: var(--text-muted);
+  color: var(--accent);
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  margin-bottom: 0.45rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.4rem;
   text-transform: uppercase;
 }
 
