@@ -2929,13 +2929,37 @@ h1 + .author-card {
   color: var(--text);
 }
 
+/* Drawn like the site's popovers (the butterfly's note, the latest posts, the
+   tooltips): the same border, corners and shadow, the title small and in the
+   accent, and the same short fade up as it opens. No arrow: it is a dialog in
+   the middle of the screen, not attached to anything. */
 .shortcuts {
   background: var(--bg);
   border: 1px solid var(--rule-strong);
-  border-radius: 8px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
   color: var(--text);
+  font-family: var(--sans);
+  hyphens: manual;
   max-width: min(24rem, 92vw);
-  padding: 1.25rem 1.4rem;
+  padding: 1.1rem 1.25rem 1.15rem;
+}
+
+.shortcuts[open] {
+  animation: shortcuts-in 160ms ease;
+}
+
+@keyframes shortcuts-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shortcuts[open] {
+    animation: none;
+  }
 }
 
 .shortcuts::backdrop {
@@ -2944,8 +2968,13 @@ h1 + .author-card {
 }
 
 .shortcuts__title {
-  font-size: 1rem;
-  margin: 0 0 0.8rem;
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.7rem;
+  text-transform: uppercase;
 }
 
 .shortcuts__list {
