@@ -1,6 +1,10 @@
 import { avatarCopyPath, isUrl } from '../lib/avatar';
 import { withBase } from '../lib/urls';
 import { siteConfig } from '../site.config';
+import { cometRuns } from '../lib/comet';
+
+/** The light that runs once round the rim on hover; see `src/lib/comet.ts`. */
+const GLINT = cometRuns(24);
 
 /**
  * The portrait beside the name. A file kept under `public/` needs the
@@ -26,6 +30,16 @@ export function Avatar({ src }: { src: string }) {
   return (
     <div className="banner__avatar">
       <img alt={siteConfig.title} className="banner__avatar-image" decoding="async" src={shown} />
+      {/* The rim, drawn once on arrival, and the light that runs round it on
+          hover; `.banner__avatar-ring` in global.css. */}
+      <svg aria-hidden="true" className="banner__avatar-ring" focusable="false">
+        <circle className="banner__avatar-rim" pathLength={100} />
+        <g className="banner__avatar-glint">
+          {GLINT.map((run) => (
+            <circle key={run.strokeDasharray} pathLength={100} style={run} />
+          ))}
+        </g>
+      </svg>
     </div>
   );
 }

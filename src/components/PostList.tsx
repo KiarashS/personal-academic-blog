@@ -4,29 +4,10 @@ import { TagList } from './TagList';
 import type { Post } from '../lib/types';
 import { postPath } from '../lib/routes';
 import { siteConfig } from '../site.config';
+import { cometRuns } from '../lib/comet';
 
-/**
- * The dashes that make the light round a Featured pill, in shares of its
- * outline (each pattern is 100 long). All of them end at the head, 30 along;
- * the first runs the whole length of the tail and each after it starts one
- * step nearer the head, so a point on the tail is under more of them the
- * nearer the head it is. Each one's opacity is chosen so that what they add up
- * to climbs as the square of the distance from the tip: from nearly nothing at
- * the tip, where the tail used to stop at a fifth of the colour in a visible
- * edge, to all of it at the head.
- */
-const TAIL = 30;
-const STEPS = 10;
-const RUNS = Array.from({ length: STEPS }, (_, index) => {
-  const reached = (k: number) => (k / STEPS) ** 2;
-  const before = reached(index);
-  const opacity = index === STEPS - 1 ? 1 : 1 - (1 - reached(index + 1)) / (1 - before);
-  const start = (index * TAIL) / STEPS;
-  return {
-    opacity: Number(opacity.toFixed(3)),
-    strokeDasharray: `0 ${start} ${TAIL - start} ${100 - TAIL}`,
-  };
-});
+/** The light round a Featured pill's border; see `src/lib/comet.ts`. */
+const RUNS = cometRuns();
 
 /** A light runs round its border; see `.post-card__pin-ring` in global.css. */
 function FeaturedPin() {
