@@ -11,6 +11,12 @@
  * follow the link and read the real thing, and it takes no pointer events, so
  * it never stands between the pointer and the text under it. A touch is a
  * tap on the link, which jumps as it always did.
+ *
+ * It is drawn like the site's popovers: a frame (`.ref-preview-frame`) with
+ * the same border, corners and shadow, a short fade towards the link as it
+ * opens, and an arrow on the edge facing the link, pointing at it. The copy
+ * is inside, in `.ref-preview`, which clips what runs long; the frame is
+ * apart from it so the clipping does not cut off the arrow.
  */
 
 const LINKS = [
@@ -51,6 +57,10 @@ const SHOW_AFTER = 350;
 const WIDTH = { min: 16 * 16, max: 28 * 16 };
 const FULL_WIDTH = '.chart, .mermaid-figure, .subfigures, .compare';
 const GAP = 8;
+/** Between the link and the card: room for the arrow. */
+const OFFSET = 12;
+/** The arrow keeps this far from the card's corners. */
+const ARROW_INSET = 16;
 
 /** The part of the page a reference's card shows, or nothing worth showing. */
 function contentOf(target: HTMLElement): HTMLElement | undefined {
@@ -118,15 +128,15 @@ function fitSideways(card: HTMLElement): void {
 }
 
 export function referencePreviews(container: HTMLElement): () => void {
-  let card: HTMLDivElement | undefined;
+  let frame: HTMLDivElement | undefined;
   let showing: HTMLAnchorElement | undefined;
   let timer = 0;
 
   const hide = () => {
     window.clearTimeout(timer);
     showing = undefined;
-    card?.remove();
-    card = undefined;
+    frame?.remove();
+    frame = undefined;
   };
 
   const show = (link: HTMLAnchorElement) => {
@@ -146,12 +156,15 @@ export function referencePreviews(container: HTMLElement): () => void {
 
     hide();
     showing = link;
-    card = document.createElement('div');
+    frame = document.createElement('div');
+    frame.className = 'ref-preview-frame';
+    frame.inert = true;
+    frame.setAttribute('aria-hidden', 'true');
+    const card = document.createElement('div');
     card.className = 'prose ref-preview';
-    card.inert = true;
-    card.setAttribute('aria-hidden', 'true');
     card.append(clean(content));
-    document.body.append(card);
+    frame.append(card);
+    document.body.append(frame);
 
     const widest = Math.min(WIDTH.max, window.innerWidth - 2 * GAP);
     if (card.querySelector(FULL_WIDTH)) {
@@ -167,19 +180,25 @@ export function referencePreviews(container: HTMLElement): () => void {
     card.style.width = `${width}px`;
     fitSideways(card);
     const box = link.getBoundingClientRect();
-    const height = card.offsetHeight;
-    const below = window.innerHeight - box.bottom - GAP >= height || box.top < height + GAP;
-    const top = below ? box.bottom + GAP : box.top - height - GAP;
+    const frameWidth = frame.offsetWidth;
+    const height = frame.offsetHeight;
+    const below = window.innerHeight - box.bottom - OFFSET >= height || box.top < height + OFFSET;
+    const top = below ? box.bottom + OFFSET : box.top - height - OFFSET;
+    const middle = box.left + box.width / 2;
     const left = Math.min(
-      Math.max(GAP, box.left + box.width / 2 - width / 2),
-      window.innerWidth - width - GAP,
+      Math.max(GAP, middle - frameWidth / 2),
+      window.innerWidth - frameWidth - GAP,
     );
-    card.style.top = `${Math.max(GAP, top)}px`;
-    card.style.left = `${left}px`;
-    card.dataset.side = below ? 'below' : 'above';
+    frame.style.top = `${Math.max(GAP, top)}px`;
+    frame.style.left = `${left}px`;
+    // The arrow over the link's middle, wherever the card was moved to keep
+    // it in the window, and never in a rounded corner.
+    const arrow = Math.min(Math.max(ARROW_INSET, middle - left), frameWidth - ARROW_INSET);
+    frame.style.setProperty('--arrow-x', `${Math.round(arrow)}px`);
+    frame.dataset.side = below ? 'below' : 'above';
     if (card.scrollHeight > card.clientHeight + 1) card.dataset.clipped = '';
     // Measured above, then shown.
-    card.dataset.open = '';
+    frame.dataset.open = '';
   };
 
   const linkOf = (event: Event): HTMLAnchorElement | null => {
@@ -209,7 +228,7 @@ export function referencePreviews(container: HTMLElement): () => void {
   };
 
   const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && card) hide();
+    if (event.key === 'Escape' && frame) hide();
   };
 
   container.addEventListener('pointerover', onOver);

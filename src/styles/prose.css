@@ -2600,28 +2600,72 @@
  * The card a reference shows on hover or keyboard focus (src/lib/previews.ts):
  * a copy of the equation, figure, statement or note, cut off with a fade if
  * it runs long. It is for looking at only, so it takes no pointer events.
+ *
+ * Drawn like the site's popovers (the butterfly's note, the latest posts, the
+ * tooltips): the frame has the same border, corners and shadow, fades in
+ * while moving a few pixels towards the link, and carries an arrow on the
+ * edge facing the link, at `--arrow-x`, which previews.ts sets over the
+ * link's middle. The copy, inside, does the clipping, so the arrow is not cut
+ * off with it.
  */
-.ref-preview {
+.ref-preview-frame {
   background: var(--bg);
   border: 1px solid var(--rule-strong);
-  border-radius: 6px;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 14%);
-  font-size: 0.9rem;
-  line-height: 1.55;
-  margin: 0;
-  max-height: 20rem;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
   opacity: 0;
-  overflow: hidden;
-  padding: 0.85rem 1rem;
   pointer-events: none;
   position: fixed;
-  text-align: left;
-  transition: opacity 120ms ease-out;
+  transform: translateY(4px);
+  transition:
+    opacity 140ms ease-out,
+    transform 140ms ease-out;
   z-index: 60;
 }
 
-.ref-preview[data-open] {
+.ref-preview-frame[data-side='above'] {
+  transform: translateY(-4px);
+}
+
+.ref-preview-frame[data-open] {
   opacity: 1;
+  transform: none;
+}
+
+/* The arrow: a square turned 45 degrees, half out of the edge facing the
+   link, with the frame's border on its two outer sides. */
+.ref-preview-frame::after {
+  background: var(--bg);
+  content: '';
+  height: 10px;
+  left: calc(var(--arrow-x, 50%) - 5px);
+  position: absolute;
+  transform: rotate(45deg);
+  width: 10px;
+}
+
+.ref-preview-frame[data-side='below']::after {
+  border-left: 1px solid var(--rule-strong);
+  border-top: 1px solid var(--rule-strong);
+  top: -6px;
+}
+
+.ref-preview-frame[data-side='above']::after {
+  border-bottom: 1px solid var(--rule-strong);
+  border-right: 1px solid var(--rule-strong);
+  bottom: -6px;
+}
+
+.ref-preview {
+  border-radius: 10px;
+  font-size: 0.9rem;
+  hyphens: manual;
+  line-height: 1.55;
+  margin: 0;
+  max-height: 20rem;
+  overflow: hidden;
+  padding: 0.85rem 1rem;
+  text-align: left;
 }
 
 .ref-preview[data-clipped] {
@@ -2696,24 +2740,16 @@
   margin-bottom: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .ref-preview {
-    box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
-  }
-}
-
-:root[data-theme='dark'] .ref-preview {
-  box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ref-preview {
+  .ref-preview-frame,
+  .ref-preview-frame[data-side='above'] {
+    transform: none;
     transition: none;
   }
 }
 
 @media print {
-  .ref-preview {
+  .ref-preview-frame {
     display: none;
   }
 }
