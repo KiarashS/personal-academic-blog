@@ -1578,10 +1578,49 @@ a.site-credit__who:hover .site-credit__name {
   color: var(--text-muted);
 }
 
+/* Each result's snippet, drawn like the site's popovers: the same border,
+   corners and shadow, a small accent label saying what it is (the words that
+   matched, or the summary when the match was in the title or tags), and an
+   arrow on its top edge pointing up at the result it belongs to. */
 .search-snippet {
-  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
+  font-family: var(--sans);
+  hyphens: manual;
+  margin: 0.85rem 0 0.75rem;
+  padding: 0.65rem 0.9rem 0.7rem;
+  position: relative;
+}
+
+.search-snippet::after {
+  background: var(--bg);
+  border-left: 1px solid var(--rule-strong);
+  border-top: 1px solid var(--rule-strong);
+  content: '';
+  height: 10px;
+  left: 1.25rem;
+  position: absolute;
+  top: -6px;
+  transform: rotate(45deg);
+  width: 10px;
+}
+
+.search-snippet__label {
+  color: var(--accent);
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.2rem;
+  text-transform: uppercase;
+}
+
+.search-snippet p {
   font-size: 0.9rem;
-  margin: 0.4rem 0 0.6rem;
+  line-height: 1.5;
+  margin: 0;
 }
 
 .search-snippet mark,
@@ -4042,7 +4081,7 @@ h1 + .author-card {
 /* Drawn when the reader arrives, not each time they come back: like the
    banner's fade below, the ring is simply there on a return to the front
    page, and for a reader who asks for less motion. */
-:root[data-navigated] .banner__avatar-rim {
+:root[data-front-seen] .banner__avatar-rim {
   animation: none;
 }
 
@@ -4186,6 +4225,12 @@ h1 + .author-card {
      above and below it. */
   margin-left: -0.06em;
   padding: 0 0.06em;
+}
+
+/* Back on the front page after leaving it (`data-front-seen`, Layout.tsx):
+   the stroke is already drawn. */
+:root[data-front-seen] .banner__typeset {
+  animation: none;
 }
 
 @keyframes name-stroke {

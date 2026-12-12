@@ -195,8 +195,20 @@ export function Signature() {
       }
     };
 
-    hide();
     root.addEventListener('click', play);
+
+    // Back on the front page after leaving it (`data-front-seen`, set in
+    // Layout.tsx): the name is left written, as the reader saw it last. A
+    // click still writes it again.
+    if (document.documentElement.hasAttribute('data-front-seen')) {
+      return () => {
+        window.clearTimeout(timer);
+        window.cancelAnimationFrame(frame);
+        root.removeEventListener('click', play);
+      };
+    }
+
+    hide();
 
     // Play once it is on screen. On the front page that is immediately, but the
     // observer costs nothing and covers a reader who arrives scrolled down.

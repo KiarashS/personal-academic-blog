@@ -1,5 +1,5 @@
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
-import { Fragment, Suspense, useEffect } from 'react';
+import { Fragment, Suspense, useEffect, useRef } from 'react';
 import { siteConfig } from '../site.config';
 import { useToday } from '../lib/today';
 import { avatarCopyPath, CREDIT_WIDTH, isUrl } from '../lib/avatar';
@@ -138,6 +138,22 @@ export function Layout() {
   const ownLicense = getPost(postSlugFromPath(pathname.replace(/\/+$/, '') || '/'))?.license;
   const code = codeLicense();
   const bare = isEnabled('home') && onHome;
+
+  // Once the reader has been on the front page and moved on, the root says so
+  // for the rest of the visit: coming back, the signature is already written,
+  // the butterfly already resting, the portrait's ring already drawn and the
+  // stroke under the name already there, rather than all of it again. Set on
+  // the way out of the front page, not on the way in, so the first time it is
+  // shown it plays, however the reader got there. From the route and not from
+  // the front page's components, which development's StrictMode mounts twice.
+  const left = useRef(pathname);
+  useEffect(() => {
+    if (left.current === pathname) return;
+    if (isEnabled('home') && left.current.replace(/\/+$/, '') === '') {
+      document.documentElement.dataset.frontSeen = '';
+    }
+    left.current = pathname;
+  }, [pathname]);
 
   return (
     <div className={`page${bare ? ' page--banner' : ''}`}>

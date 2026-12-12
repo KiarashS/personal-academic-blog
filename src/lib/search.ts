@@ -85,8 +85,17 @@ export async function search(query: string, limit = 25): Promise<SearchHit[]> {
 }
 
 function snippetAround(text: string, at: number, radius = 110): string {
-  const start = Math.max(0, at - radius);
-  const end = Math.min(text.length, at + radius);
+  let start = Math.max(0, at - radius);
+  let end = Math.min(text.length, at + radius);
+  // On whole words: a cut through one opened the snippet on "…erivatives".
+  if (start > 0) {
+    const space = text.indexOf(' ', start);
+    if (space !== -1 && space < at) start = space + 1;
+  }
+  if (end < text.length) {
+    const space = text.lastIndexOf(' ', end);
+    if (space > at) end = space;
+  }
   const head = start > 0 ? '…' : '';
   const tail = end < text.length ? '…' : '';
   return `${head}${text.slice(start, end).trim()}${tail}`;

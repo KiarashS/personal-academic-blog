@@ -128,7 +128,9 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
     if (!butterfly || !container) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const still = reduced || document.documentElement.hasAttribute('data-navigated');
+    // Back on the front page after leaving it (`data-front-seen`, Layout.tsx),
+    // it is where it was: resting on the name.
+    const still = reduced || document.documentElement.hasAttribute('data-front-seen');
     let flight: Animation | null = null;
     let timer = 0;
     let resting = false;

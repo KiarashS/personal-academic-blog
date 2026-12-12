@@ -131,6 +131,20 @@ describe('toPlainText', () => {
     expect(text).toBe('See and and docs.');
   });
 
+  it('drops abbreviation definitions, which the page does not show', () => {
+    const text = toPlainText(
+      '*[SGD]: stochastic gradient descent\n*[AUC]: area under the ROC curve\n\nWe fit by SGD.',
+    );
+    expect(text).toBe('We fit by SGD.');
+  });
+
+  it('drops alert and theorem markers and labels, which the page turns into words', () => {
+    const text = toPlainText(
+      '> [!THEOREM] Convexity {#thm-convex}\n> It holds.\n\n> [!TIP]- Folded\n> Inside.',
+    );
+    expect(text).toBe('Convexity It holds. Folded Inside.');
+  });
+
   it('drops display math blocks whole', () => {
     expect(toPlainText('before\n\n$$\n\\int_0^1 x\\,dx\n$$\n\nafter')).toBe('before after');
   });

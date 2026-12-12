@@ -98,7 +98,12 @@ export function SearchPage() {
                   <Link to={postPath(post.slug)}>{post.title}</Link>
                 </h2>
                 <PostMeta post={post} showReadingTime={false} />
-                <p className="search-snippet">{snippet ?? post.summary}</p>
+                {/* Drawn like the site's popovers: the words that matched, or
+                    the summary where the match was in the title or tags. */}
+                <div className="search-snippet">
+                  <span className="search-snippet__label">{snippet ? 'Match' : 'Summary'}</span>
+                  <p>{snippet ? highlight(snippet, deferred) : post.summary}</p>
+                </div>
                 <TagList tags={post.tags} />
               </article>
             </li>
@@ -107,4 +112,19 @@ export function SearchPage() {
       ) : null}
     </>
   );
+} /**
+ * The query's words marked in a snippet, so a reader sees where it matched:
+ * each word of two letters or more, wherever it appears, whatever its case.
+ * The search itself is fuzzy and may have matched a near spelling; then
+ * nothing is marked, rather than the wrong thing.
+ */
+function highlight(text: string, query: string) {
+  const words = query
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word.length >= 2)
+    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (words.length === 0) return text;
+  const parts = text.split(new RegExp(`(${words.join('|')})`, 'gi'));
+  return parts.map((part, index) => (index % 2 === 1 ? <mark key={index}>{part}</mark> : part));
 }
