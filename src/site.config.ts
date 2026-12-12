@@ -743,9 +743,11 @@ export const siteConfig: SiteConfig = {
     butterflyNote: {
       title: 'Why a butterfly?',
       text:
-        "My mother's name is Butterfly. She is my heart and my whole world, the one " +
-        'light I can always find when everything else goes dark. Wherever my name is ' +
-        'written, she lands beside it.',
+        "My mother's name, Parvaneh, means butterfly in Persian. Everything good in me " +
+        'began with her, and on my darkest days she is still the light I look for. ' +
+        // A non-breaking space, so the closing sentence never starts with
+        // "This" stranded at the end of a line.
+        'This\u00a0is her, resting on my name.',
     },
     // the words for 'text'; empty uses your site title
     nameText: 'Kiarash',
