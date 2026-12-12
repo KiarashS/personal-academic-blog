@@ -153,6 +153,17 @@ const analytics = siteConfig.analytics?.cloudflareToken
 const installable = pwaEnabled();
 
 /*
+ * `home.nameStyleRandom`: the front page's name as type or as the signature,
+ * by chance. Both are in the page; this picks one before anything is painted,
+ * so the other never shows first and is then swapped out. In the head of every
+ * page, so the pick is made on whichever page a reader lands on and holds for
+ * the visit. See `.banner__name[data-variant]` in global.css.
+ */
+const NAME_STYLE_PICK = siteConfig.home?.nameStyleRandom
+  ? "<script>document.documentElement.dataset.nameStyle=Math.random()<0.5?'text':'signature'</script>"
+  : '';
+
+/*
  * What tells a browser the site can be installed. `mobile-web-app-capable` is
  * the standard name; Safari still reads the `apple-` one, so both are written.
  * The title is the launcher label iOS uses, which is the manifest's
@@ -171,6 +182,7 @@ function head({ title, description, url, type, image, feed, jsonLd, noindex }, e
   return (
     [
       `<title>${escapeXml(title)}</title>`,
+      ...(NAME_STYLE_PICK ? [NAME_STYLE_PICK] : []),
       `<meta name="description" content="${escapeXml(description)}" />`,
       // An unlisted post is out of every list the site makes, the sitemap
       // included; this keeps it out of the lists other people make of it.

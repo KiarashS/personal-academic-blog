@@ -2807,6 +2807,8 @@ home: {
   description: '',        // what a link to `/` previews as; empty uses the site's
   profileLinks: true,     // ORCID, Scholar and the rest, under the lines
   nameStyle: 'signature', // 'signature' writes the name; 'text' sets it as type
+  nameStyleRandom: true,  // text or signature by chance each visit; nameStyle without scripts
+  butterfly: true,        // a butterfly that lands on the name's last letter
   nameText: '',           // the words for 'text'; empty uses the site's title
   signatureFile: 'signature-damion.svg', // which drawing 'signature' writes, in src/content
   signatureTilt: -3,      // degrees, the way a signed page is never square
@@ -2835,12 +2837,7 @@ home: {
 
 `home.nameStyle` is how the name after the greeting is written, and one word
 switches it. `'signature'` draws the file `signatureFile` names and writes it
-out as if by pen (below); when the pen lifts, a small glass bead drops onto
-the top of the first letter's stem, centred on it, magnifying the ink under
-it, and a shine
-crosses it once. A click writes the name again and the bead lands again at
-the end. A drawing whose root `<svg>` carries `data-glass="false"` gets no
-bead; `signature-damion-plain.svg` is the Damion signature with it. `'text'` sets the name as type, which a visitor reads
+out as if by pen (below), and a click writes it again. `'text'` sets the name as type, which a visitor reads
 at a glance: on the same line as "Hi, I am" and at the same size, set apart by
 a heavier weight and a stroke of the accent drawn under its lower half the way
 a highlighter runs under a name. A one-word name keeps the heading at full size.
@@ -2849,6 +2846,32 @@ one line from a tablet up; a phone breaks after the first name. The stroke draws
 simply there for a reader who asks for less motion. `nameText` is the words,
 the site's `title` when empty. Either way the heading's text is your full name,
 for a screen reader and a search engine.
+
+`home.nameStyleRandom`, on by default, picks one of the two by chance on each
+visit, an even split. Both headings are written into the page, and a script in
+the head of every page sets `data-name-style` on the root before anything is
+painted, so the stylesheet shows the picked one and neither flashes up first.
+The pick holds until the reader loads a page afresh. With scripts off,
+`nameStyle` is the one that shows. Off, `nameStyle` is always the one.
+
+`home.butterfly`, also on by default, sends a butterfly in once the name is
+written. It crosses the page from the left at about the name's height,
+fluttering, drops onto the top of the name's last letter (the "h" of Kiarash)
+and rests there, opening and closing its wings now and then.
+
+- With the name as type, it sets off as the stroke under the name starts, and
+  lands on the letter's ascender, found from the font's own measurements.
+- With the signature, it lands a moment after the last ink is down, on the
+  highest point of the last letter's outline: the last glyph that rises above
+  the baseline, so Damion's smile under the name is not taken for it. A click
+  that writes the name again sends it off, and it comes back when the new ink
+  is down.
+
+It is drawn in `src/components/Butterfly.tsx` and flies the path
+`flightPath` in `src/lib/butterfly.ts` works out. It is hidden from screen
+readers and takes no clicks. A reader who asks for less motion, or who comes
+back to the front page from another, finds it already resting with its wings
+still. With scripts off there is no butterfly.
 
 `{{latest_posts}}` in `src/content/home.md` puts a small chevron button where
 it stands, and behind it a list of the newest posts: title, date, and a link to
@@ -3182,12 +3205,11 @@ name set from a font has its baseline at y=0 and all its letters above it, so
 the default region cut two thirds of it away. The viewBox is the region that is
 always right.
 
-The repo carries six signatures, and `Signature.tsx` animates `.ks-pen` and
+The repo carries five signatures, and `Signature.tsx` animates `.ks-pen` and
 `.ks-stroke` alike, so any of them is one line of config:
 
 ```ts
 signatureFile: 'signature-damion.svg',     // the default: Damion, paced, with a smile
-signatureFile: 'signature-damion-plain.svg', // the same, with no glass bead
 signatureFile: 'signature-sacramento.svg', // Sacramento, paced, with a smile
 signatureFile: 'signature-typeset.svg',    // set from a personal-use font
 signatureFile: 'signature-script.svg',     // drawn as pen strokes

@@ -441,14 +441,26 @@ export interface HomeConfig {
    * reader and a search engine get the full name.
    */
   nameStyle: NameStyle;
+  /**
+   * Picks `text` or `signature` by chance on each visit, an even split, in
+   * place of always `nameStyle`. Both are written into the page and a script
+   * in the head chooses before anything is painted, so neither flashes up
+   * first; `nameStyle` is what a reader with scripts off sees.
+   */
+  nameStyleRandom: boolean;
+  /**
+   * A butterfly that flies in once the name is written and settles on its
+   * last letter, in either style. Hidden from screen readers; still, and
+   * already settled, for a reader who asks for less motion.
+   */
+  butterfly: boolean;
   /** The words for `nameStyle: 'text'`. Empty is the site's `title`. */
   nameText: string;
   /**
    * Which drawing `nameStyle: 'signature'` writes: a file in `src/content`.
-   * The repo has six. `signature-damion.svg` and `signature-sacramento.svg`
+   * The repo has five. `signature-damion.svg` and `signature-sacramento.svg`
    * are the name set in those fonts and written at the pace of Apple's
-   * "hello", with a smile under it, and `signature-damion-plain.svg` is the
-   * Damion one with no glass bead landing on it; `signature-typeset.svg` is the name set
+   * "hello", with a smile under it; `signature-typeset.svg` is the name set
    * in another handwriting font, `signature-script.svg` is drawn as pen
    * strokes, and `signature.svg` is traced from a real signature. Any other
    * file works if
@@ -715,11 +727,15 @@ export const siteConfig: SiteConfig = {
     profileLinkStyle: 'icon', //both, icon, label
     // 'signature' draws the handwritten name; 'text' sets it as type.
     nameStyle: 'text',
+    // true: text or signature by chance on each visit; nameStyle is what a
+    // reader with scripts off sees.
+    nameStyleRandom: true,
+    // A butterfly that lands on the name's last letter.
+    butterfly: true,
     // the words for 'text'; empty uses your site title
     nameText: 'Kiarash',
-    // For 'signature': signature-damion.svg, signature-damion-plain.svg (no
-    // glass bead), signature-sacramento.svg, signature-typeset.svg,
-    // signature-script.svg or signature.svg.
+    // For 'signature': signature-damion.svg, signature-sacramento.svg,
+    // signature-typeset.svg, signature-script.svg or signature.svg.
     signatureFile: 'signature-damion.svg',
     // -3
     signatureTilt: -1,

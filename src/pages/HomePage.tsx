@@ -6,10 +6,11 @@ import { ProfileIcon } from '../components/ProfileIcon';
 import { RoutedHtml } from '../components/RoutedHtml';
 import { resource, useResource } from '../lib/resource';
 import { Signature } from '../components/Signature';
+import { Butterfly } from '../components/Butterfly';
 import { profileLinksFor, siteOwner } from '../lib/profiles';
 import { fillLatestPosts } from '../lib/latest-posts';
 import { posts } from '../lib/posts';
-import { siteConfig } from '../site.config';
+import { siteConfig, type NameStyle } from '../site.config';
 
 export const homeBody = resource(() => import('../content/home.md') as Promise<{ html: string }>);
 
@@ -165,7 +166,14 @@ function TypesetName({ text }: { text: string }) {
  * `banner__text`.
  */
 export function HomePage() {
-  const { greeting, nameStyle, nameText, avatar, profileLinkStyle: style } = siteConfig.home;
+  const {
+    greeting,
+    nameStyle,
+    nameStyleRandom,
+    nameText,
+    avatar,
+    profileLinkStyle: style,
+  } = siteConfig.home;
   // The same record the contact page and every author card read, so an ORCID
   // that changes changes in one place; `profileLinkKeys.home` is which of them
   // this row shows, and in what order.
@@ -176,18 +184,38 @@ export function HomePage() {
   const name = nameText.trim() || siteConfig.title;
   // A name of more than one word is what needs the smaller heading to share a
   // line with the greeting; one word fits at full size.
-  const nameClass =
-    nameStyle === 'signature'
-      ? 'banner__name'
-      : `banner__name banner__name--text${/\s/.test(name) ? ' banner__name--words' : ''}`;
+  const heading = (as: NameStyle, variant: boolean) => (
+    <h1
+      className={
+        as === 'signature'
+          ? 'banner__name'
+          : `banner__name banner__name--text${/\s/.test(name) ? ' banner__name--words' : ''}`
+      }
+      key={as}
+      // Picked by chance: both are in the page, and the stylesheet keeps the
+      // one the head's script chose, or `nameStyle` without scripts.
+      {...(variant ? { 'data-variant': as } : {})}
+      {...(variant && as === nameStyle ? { 'data-fallback': '' } : {})}
+    >
+      {greeting ? <span className="banner__greeting">{greeting} </span> : null}
+      {as === 'signature' ? <Signature /> : <TypesetName text={name} />}
+    </h1>
+  );
+
+  // The head's script makes the pick in a built page. The dev server serves
+  // the bare template, which has no such script, so it is made here instead.
+  useEffect(() => {
+    if (!nameStyleRandom || document.documentElement.dataset.nameStyle) return;
+    document.documentElement.dataset.nameStyle = Math.random() < 0.5 ? 'text' : 'signature';
+  }, [nameStyleRandom]);
 
   return (
     <div className="banner">
       <div className="banner__text">
-        <h1 className={nameClass}>
-          {greeting ? <span className="banner__greeting">{greeting} </span> : null}
-          {nameStyle === 'signature' ? <Signature /> : <TypesetName text={name} />}
-        </h1>
+        {nameStyleRandom
+          ? (['text', 'signature'] as const).map((as) => heading(as, true))
+          : heading(nameStyle, false)}
+        {siteConfig.home.butterfly ? <Butterfly /> : null}
         <p className="banner__tagline">{tagline}</p>
         <HomeBody />
         {links.length > 0 ? (

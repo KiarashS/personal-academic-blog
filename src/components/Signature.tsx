@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { descent, markup, ratio } from 'virtual:signature';
-import { addGlass } from '../lib/signature-glass';
 import { siteConfig } from '../site.config';
+import { SIGNATURE_PLAY, type SignaturePlay } from '../lib/butterfly';
 
 // One object for the life of the page; see src/lib/inner-html.ts. The markup is
 // the file `home.signatureFile` names, read by plugins/signature.ts.
@@ -66,17 +66,8 @@ export function Signature() {
     const flourish = root.querySelector<SVGPathElement>('.ks-flourish');
     if (pens.length === 0) return;
 
-    // The glass bead on the first letter, which lands once the pen lifts,
-    // unless the drawing turns it off with `data-glass="false"` on its root.
-    const svg = root.querySelector('svg');
-    const glass = svg && svg.getAttribute('data-glass') !== 'false' ? addGlass(svg) : undefined;
-    const removeGlass = () => glass?.remove();
-
-    // A reader who asks for less motion gets the finished signature, bead and all.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      glass?.classList.add('ks-glass--on', 'ks-glass--still');
-      return removeGlass;
-    }
+    // A reader who asks for less motion gets the finished signature.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     /**
      * One run per element, rather than one path of many subpaths.
@@ -132,7 +123,6 @@ export function Signature() {
       : NAME_MS + (flourish ? LIFT_MS + FLOURISH_MS : 0);
 
     let timer = 0;
-    let glassTimer = 0;
     let frame = 0;
 
     const load = (path: SVGPathElement, length: number) => {
@@ -143,9 +133,7 @@ export function Signature() {
 
     const hide = () => {
       window.clearTimeout(timer);
-      window.clearTimeout(glassTimer);
       window.cancelAnimationFrame(frame);
-      glass?.classList.remove('ks-glass--on');
       pens.forEach((pen, index) => {
         load(pen, lengths[index]);
         // A round cap is drawn even on a dash pushed entirely off the path,
@@ -181,7 +169,11 @@ export function Signature() {
 
     const play = () => {
       hide();
-      glassTimer = window.setTimeout(() => glass?.classList.add('ks-glass--on'), finished);
+      // For the butterfly, which lands on the name once the last ink is down
+      // (Butterfly.tsx): every writing, the first and each replay on a click.
+      window.dispatchEvent(
+        new CustomEvent<SignaturePlay>(SIGNATURE_PLAY, { detail: { finished } }),
+      );
 
       if (timetable) {
         frame = window.requestAnimationFrame((now) => write(now, now));
@@ -222,11 +214,9 @@ export function Signature() {
 
     return () => {
       window.clearTimeout(timer);
-      window.clearTimeout(glassTimer);
       window.cancelAnimationFrame(frame);
       observer.disconnect();
       root.removeEventListener('click', play);
-      removeGlass();
     };
   }, []);
 

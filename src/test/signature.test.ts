@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { signatureDrawing, signaturePath } from '../../plugins/signature';
-import { beadFor } from '../lib/signature-glass';
 import { siteConfig } from '../site.config';
 
 const svg = (attrs: string) => `<svg ${attrs} xmlns="http://www.w3.org/2000/svg" role="img"></svg>`;
@@ -45,13 +44,6 @@ describe('signaturePath', () => {
     }
   });
 
-  it('carries a Damion signature with the glass bead turned off, the same drawing otherwise', () => {
-    const read = (file: string) => readFileSync(signaturePath(file), 'utf8');
-    const plain = read('signature-damion-plain.svg');
-    expect(/<svg\b[^>]*>/.exec(plain)?.[0]).toContain('data-glass="false"');
-    expect(plain.replace(' data-glass="false"', '')).toBe(read('signature-damion.svg'));
-  });
-
   it('accepts the configured file', () => {
     expect(() => signaturePath(siteConfig.home.signatureFile)).not.toThrow();
   });
@@ -62,27 +54,5 @@ describe('signaturePath', () => {
     );
     expect(() => signaturePath('../../package.json')).toThrow(/not an SVG in src\/content/);
     expect(() => signaturePath('logo.txt')).toThrow(/not an SVG/);
-  });
-});
-
-describe('the glass bead', () => {
-  it('centres on the stem, a little above its top', () => {
-    const top = { x: 100, y: -120 };
-    // A stem leaning left as it goes down: its middle at x 96 near the top, 90 lower.
-    const axis = { upper: { x: 96, y: -110 }, lower: { x: 90, y: -95 } };
-    const bead = beadFor(top, 100, axis);
-    expect(bead.r).toBeCloseTo(30);
-    // A fifth of its radius above the top, on the stem's line produced upward.
-    expect(bead.y).toBeCloseTo(-126);
-    expect(bead.x).toBeCloseTo(102.4);
-    expect(bead.y - bead.r).toBeLessThan(top.y);
-  });
-
-  it('rises further when asked to', () => {
-    expect(beadFor({ x: 100, y: -120 }, 100, undefined, 0.5).y).toBeCloseTo(-135);
-  });
-
-  it('sits straight above the top when the stem cannot be measured', () => {
-    expect(beadFor({ x: 100, y: -120 }, 100)).toMatchObject({ x: 100, y: -126 });
   });
 });
