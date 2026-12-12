@@ -3922,6 +3922,9 @@ h1 + .author-card {
  * a resting one takes the pointer.
  */
 .butterfly {
+  --butterfly-glow: drop-shadow(0 0 2px rgb(251 191 36 / 55%))
+    drop-shadow(0 0 7px rgb(245 158 11 / 35%));
+
   appearance: none;
   aspect-ratio: 1;
   background: none;
@@ -4010,6 +4013,55 @@ h1 + .author-card {
 
 @media (prefers-reduced-motion: reduce) {
   .butterfly[data-state='resting'] .butterfly__wing {
+    animation: none;
+  }
+}
+
+/*
+ * On the dark theme, a lantern: a soft gold glow around the butterfly, as if
+ * it gave off light, where black edges on a near-black page otherwise let its
+ * outline sink into the background. At rest the glow brightens with each pair
+ * of wing beats and settles again, on the same clock as the beats. The light
+ * theme keeps the plain shadow under it: on a pale page a glow reads as a
+ * yellow haze, and the black border already stands out.
+ */
+:root[data-theme='dark'] .butterfly svg {
+  filter: var(--butterfly-glow);
+}
+
+:root[data-theme='dark'] .butterfly[data-state='resting'] svg {
+  animation: butterfly-glow 3.4s ease-in-out 0.6s infinite;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .butterfly svg {
+    filter: var(--butterfly-glow);
+  }
+
+  :root:not([data-theme='light']) .butterfly[data-state='resting'] svg {
+    animation: butterfly-glow 3.4s ease-in-out 0.6s infinite;
+  }
+}
+
+/* Brightest between the two beats, at 6% to 16% of the wings' own cycle, and
+   back to the resting glow well before the long pause ends. */
+@keyframes butterfly-glow {
+  0%,
+  40%,
+  100% {
+    filter: var(--butterfly-glow);
+  }
+
+  11% {
+    filter: drop-shadow(0 0 3px rgb(251 191 36 / 85%)) drop-shadow(0 0 12px rgb(245 158 11 / 60%));
+  }
+}
+
+/* A reader who asks for less motion keeps the glow, steady. The same
+   selectors as the rules that start the pulse, later, so these win. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='dark'] .butterfly[data-state='resting'] svg,
+  :root:not([data-theme='light']) .butterfly[data-state='resting'] svg {
     animation: none;
   }
 }
