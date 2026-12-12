@@ -383,7 +383,7 @@ the blog index's first page, newest first; `featuredSection` on a post that is
 not featured does nothing, and the build says so. This post and
 [Code, tables and notes](/blog/code-tables-and-notes) have both, which
 is why they are listed above the others, in a panel of their own, by title;
-pointing at one shows its date and reading time. They are shown in addition to the posts
+pointing at one opens a popover with its date, reading time and summary. They are shown in addition to the posts
 the page lists, and keep their places in the list too, so the list is still
 every post in date order and the first page still has the newest. How many the
 section shows is `featuredPosts` in `src/site.config.ts`, 3 unless you change

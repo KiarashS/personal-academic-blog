@@ -816,6 +816,7 @@ video {
   color: var(--text);
   cursor: default;
   font-family: var(--sans);
+  hyphens: manual;
   opacity: 0;
   padding: 0.7rem 0.9rem 0.75rem;
   pointer-events: none;
@@ -997,8 +998,8 @@ a.site-credit__who:hover .site-credit__name {
 
 /*
  * The blog index's Featured section (FeaturedPosts.tsx): one tinted panel with
- * a row per post, its title alone, hairlines between; the date and reading
- * time are the row's tooltip. Compact, so two or three recommendations cost a
+ * a row per post, its title alone, hairlines between; the date, the reading
+ * time and the summary are the row's tooltip. Compact, so two or three recommendations cost a
  * few lines and the list under them starts on the first screen; set apart by
  * the panel and the accent edge, so they read as a choice and not as the start
  * of the list. The whole row is the link, its title's link stretched over it;
@@ -1015,11 +1016,25 @@ a.site-credit__who:hover .site-credit__name {
   border-radius: 6px;
   list-style: none;
   margin: 0.75rem 0 0;
-  overflow: hidden;
   padding: 0;
 }
 
+/* The rows round their own outer corners, where the panel used to clip them
+   with `overflow: hidden`, which also clipped the tooltips. The corners by the
+   3px accent edge are that much tighter. */
+.featured-row:first-child {
+  border-start-end-radius: 5px;
+  border-start-start-radius: 3px;
+}
+
+.featured-row:last-child {
+  border-end-end-radius: 5px;
+  border-end-start-radius: 3px;
+}
+
 .featured-row {
+  font-size: 1.05rem;
+  line-height: 1.35;
   padding: 0.7rem 1.1rem;
   position: relative;
   transition: background-color 120ms ease-in-out;
@@ -1038,9 +1053,12 @@ a.site-credit__who:hover .site-credit__name {
   outline-offset: -2px;
 }
 
+/* Inline, so the tooltip's anchor after it follows the title's last word;
+   the row carries the size and leading. */
 .featured-row__title {
-  font-size: 1.05rem;
-  line-height: 1.35;
+  display: inline;
+  font-size: inherit;
+  line-height: inherit;
   margin: 0;
 }
 
@@ -1066,6 +1084,134 @@ a.site-credit__who:hover .site-credit__name {
 
 @media (prefers-reduced-motion: reduce) {
   .featured-row {
+    transition: none;
+  }
+}
+
+/*
+ * The row's tooltip, drawn like the site's other popovers: the butterfly's
+ * note, the latest posts, the theme toggle. Beside the title on a wide
+ * screen, from an anchor of no width just after the last word, with its arrow
+ * pointing back at it; under the title on a narrow one, where the title fills
+ * the row, with the arrow pointing up. It opens after a short wait, so a
+ * pointer passing down the rows does not set each one off, and at once for
+ * keyboard focus.
+ */
+.featured-row__anchor {
+  display: inline-block;
+  height: 1em;
+  position: relative;
+  vertical-align: -0.1em;
+  width: 0;
+}
+
+.featured-row__tip {
+  background: var(--bg);
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
+  color: var(--text);
+  font-family: var(--sans);
+  hyphens: manual;
+  font-weight: 400;
+  left: 0.9rem;
+  opacity: 0;
+  padding: 0.7rem 0.9rem 0.75rem;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-4px, -50%);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    visibility 0s linear 120ms;
+  visibility: hidden;
+  width: max-content;
+  max-width: 19rem;
+  z-index: 5;
+}
+
+/* Pointing left, at the end of the title. */
+.featured-row__tip::after {
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule-strong);
+  border-left: 1px solid var(--rule-strong);
+  content: '';
+  height: 10px;
+  left: -6px;
+  position: absolute;
+  top: calc(50% - 5px);
+  transform: rotate(45deg);
+  width: 10px;
+}
+
+@media (hover: hover) {
+  .featured-row:hover .featured-row__tip {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition:
+      opacity 150ms ease 300ms,
+      transform 150ms ease 300ms,
+      visibility 0s linear 300ms;
+    visibility: visible;
+  }
+}
+
+.featured-row:has(a:focus-visible) .featured-row__tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+  visibility: visible;
+}
+
+.featured-row__tip-title {
+  color: var(--accent);
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.featured-row__tip-text {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin-top: 0.3rem;
+}
+
+/* Narrow: no room beside the title, so under it, from the row's own corner,
+   with the arrow on the top edge pointing up at the title. */
+@media (width < 46rem) {
+  .featured-row__anchor {
+    position: static;
+  }
+
+  .featured-row__tip {
+    left: 1.1rem;
+    max-width: calc(100% - 2.2rem);
+    top: calc(100% + 0.4rem);
+    transform: translateY(-4px);
+  }
+
+  .featured-row__tip::after {
+    border-bottom: 0;
+    border-top: 1px solid var(--rule-strong);
+    left: 1rem;
+    top: -6px;
+  }
+
+  .featured-row:hover .featured-row__tip,
+  .featured-row:has(a:focus-visible) .featured-row__tip {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-row__tip,
+  .featured-row:hover .featured-row__tip {
     transition: none;
   }
 }
@@ -4222,6 +4368,7 @@ h1 + .author-card {
   border-radius: 10px;
   box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
   font-family: var(--sans);
+  hyphens: manual;
   left: 0;
   max-width: min(19rem, 100%);
   opacity: 0;
@@ -4388,6 +4535,7 @@ h1 + .author-card {
   box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
   display: block;
   font-family: var(--sans);
+  hyphens: manual;
   font-size: 0.9rem;
   font-weight: 400;
   left: -0.75rem;

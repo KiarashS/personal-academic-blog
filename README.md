@@ -234,7 +234,8 @@ featuredPosts: 3, // 0 for no Featured section, the marks kept
 ```
 
 They are one tinted panel with a row per post, its title alone (pointing at a
-row shows when the post was written and how long it takes to read), so two or three cost a few lines and the list
+row, or focusing it, opens a popover beside it with the date, the reading time
+and the post's summary), so two or three cost a few lines and the list
 under them, which takes a "Latest" heading, starts on the first screen, on a
 phone as well. They are shown in addition to the `postsPerPage` of the list,
 not in place of some of them, and they keep their places in the list as well,
