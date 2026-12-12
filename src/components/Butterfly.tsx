@@ -110,6 +110,12 @@ function signatureTarget(svg: SVGSVGElement): Point | null {
  * it or tapping it shows the note in a popover above it, which says why it is
  * there. Flying, it takes no pointer and no focus. Without a note it is
  * decoration, hidden from screen readers and from the pointer.
+ *
+ * When a pointer arrives on the resting butterfly, a finger taps it or the
+ * keyboard's focus lands on it, it flutters: four quick beats, then back to
+ * its resting rhythm, as if it noticed. Once per arrival, in place, never
+ * taking off, so the note that opens with it stays where it is; and not at
+ * all for a reader who asks for less motion.
  */
 export function Butterfly({ note }: { note?: { title: string; text: string } }) {
   const ref = useRef<HTMLButtonElement & HTMLSpanElement>(null);
@@ -121,9 +127,8 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
     const container = butterfly?.parentElement;
     if (!butterfly || !container) return;
 
-    const still =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      document.documentElement.hasAttribute('data-navigated');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = reduced || document.documentElement.hasAttribute('data-navigated');
     let flight: Animation | null = null;
     let timer = 0;
     let resting = false;
@@ -294,6 +299,36 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
       document.addEventListener('keydown', escape);
     }
 
+    /**
+     * Four quick beats over the resting loop, then the loop again: an
+     * animation from script outranks the stylesheet's on the same element,
+     * and when it ends the stylesheet's is back where it would have been.
+     */
+    let flutter: Animation[] = [];
+    const BEAT = [
+      { transform: 'scaleX(1)' },
+      { transform: 'scaleX(0.18)' },
+      { transform: 'scaleX(1)' },
+      { transform: 'scaleX(0.18)' },
+      { transform: 'scaleX(1)' },
+      { transform: 'scaleX(0.18)' },
+      { transform: 'scaleX(1)' },
+      { transform: 'scaleX(0.18)' },
+      { transform: 'scaleX(1)' },
+    ];
+    const flutterNow = () => {
+      if (!resting || reduced) return;
+      if (flutter.some((beat) => beat.playState === 'running')) return;
+      flutter = [...butterfly.querySelectorAll<SVGGElement>('.butterfly__wing')].map((wing) =>
+        wing.animate(BEAT, { duration: 520, easing: 'ease-in-out' }),
+      );
+    };
+    const onFocus = () => {
+      if (butterfly.matches(':focus-visible')) flutterNow();
+    };
+    butterfly.addEventListener('pointerenter', flutterNow);
+    butterfly.addEventListener('focus', onFocus);
+
     // A resting butterfly follows its letter when the page reflows.
     const observer = new ResizeObserver(() => {
       if (resting) rest();
@@ -305,6 +340,9 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
       window.clearTimeout(timer);
       window.removeEventListener(SIGNATURE_PLAY, onSignature);
       butterfly.removeEventListener('click', toggle);
+      butterfly.removeEventListener('pointerenter', flutterNow);
+      butterfly.removeEventListener('focus', onFocus);
+      flutter.forEach((beat) => beat.cancel());
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', escape);
       observer.disconnect();
