@@ -244,7 +244,7 @@ export function HomePage() {
                   {...(link.key === 'email'
                     ? {}
                     : { rel: 'me noopener noreferrer', target: '_blank' })}
-                  {...(style === 'icon' ? { title: link.label } : {})}
+                  {...(style === 'icon' ? { 'data-tip': link.label } : {})}
                 >
                   {style === 'label' ? null : <ProfileIcon of={link.key} />}
                   {/* Kept in the markup when the mark stands alone: the name is

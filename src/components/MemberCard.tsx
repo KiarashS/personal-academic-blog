@@ -119,7 +119,7 @@ export function MemberCard({
                 <a
                   className="icon-chip"
                   href={link.href}
-                  title={link.label}
+                  data-tip={link.label}
                   {...(link.key === 'email'
                     ? {}
                     : { rel: 'noopener noreferrer', target: '_blank' })}

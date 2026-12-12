@@ -404,8 +404,11 @@ every use of it is marked (`plugins/abbreviations.ts`):
 ```
 
 The definition lines are not shown. Each MCMC in the text, and MCMCs, becomes
-`<abbr title="Markov chain Monte Carlo">MCMC</abbr>`, with a dotted underline
-and the expansion on hover. A phone cannot hover, so the first use in the text
+`<abbr title="Markov chain Monte Carlo">MCMC</abbr>`, with a dotted underline.
+Pointing at it opens a tooltip in the style of the site's popovers, MCMC over
+"Markov chain Monte Carlo" (`src/lib/tooltips.ts`, which takes the `title` off
+as the pointer arrives so the browser's own tooltip does not open as well),
+and a tap does the same. Not every reader taps, so the first use in the text
 is also spelled out where it stands, "Markov chain Monte Carlo (MCMC)", as a
 paper does; if you have written it out yourself just before, it is not written
 twice. A use in a heading is marked but is not the first use, since a heading

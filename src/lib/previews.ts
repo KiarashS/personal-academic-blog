@@ -127,6 +127,32 @@ function fitSideways(card: HTMLElement): void {
   }
 }
 
+/**
+ * Puts a popover's frame beside what it is about, `box` in the window: under
+ * it when there is room, above it when not, centred on it and kept inside the
+ * window, with the arrow (`--arrow-x`) over its middle and `data-side`
+ * saying which edge faces it. The tooltips (tooltips.ts) are placed the same
+ * way.
+ */
+export function placeFrame(frame: HTMLElement, box: DOMRect): void {
+  const frameWidth = frame.offsetWidth;
+  const height = frame.offsetHeight;
+  const below = window.innerHeight - box.bottom - OFFSET >= height || box.top < height + OFFSET;
+  const top = below ? box.bottom + OFFSET : box.top - height - OFFSET;
+  const middle = box.left + box.width / 2;
+  const left = Math.min(
+    Math.max(GAP, middle - frameWidth / 2),
+    window.innerWidth - frameWidth - GAP,
+  );
+  frame.style.top = `${Math.max(GAP, top)}px`;
+  frame.style.left = `${left}px`;
+  // The arrow over the middle of what it is about, wherever the frame was
+  // moved to keep it in the window, and never in a rounded corner.
+  const arrow = Math.min(Math.max(ARROW_INSET, middle - left), frameWidth - ARROW_INSET);
+  frame.style.setProperty('--arrow-x', `${Math.round(arrow)}px`);
+  frame.dataset.side = below ? 'below' : 'above';
+}
+
 export function referencePreviews(container: HTMLElement): () => void {
   let frame: HTMLDivElement | undefined;
   let showing: HTMLAnchorElement | undefined;
@@ -179,23 +205,7 @@ export function referencePreviews(container: HTMLElement): () => void {
     const width = Math.ceil(card.getBoundingClientRect().width);
     card.style.width = `${width}px`;
     fitSideways(card);
-    const box = link.getBoundingClientRect();
-    const frameWidth = frame.offsetWidth;
-    const height = frame.offsetHeight;
-    const below = window.innerHeight - box.bottom - OFFSET >= height || box.top < height + OFFSET;
-    const top = below ? box.bottom + OFFSET : box.top - height - OFFSET;
-    const middle = box.left + box.width / 2;
-    const left = Math.min(
-      Math.max(GAP, middle - frameWidth / 2),
-      window.innerWidth - frameWidth - GAP,
-    );
-    frame.style.top = `${Math.max(GAP, top)}px`;
-    frame.style.left = `${left}px`;
-    // The arrow over the link's middle, wherever the card was moved to keep
-    // it in the window, and never in a rounded corner.
-    const arrow = Math.min(Math.max(ARROW_INSET, middle - left), frameWidth - ARROW_INSET);
-    frame.style.setProperty('--arrow-x', `${Math.round(arrow)}px`);
-    frame.dataset.side = below ? 'below' : 'above';
+    placeFrame(frame, link.getBoundingClientRect());
     if (card.scrollHeight > card.clientHeight + 1) card.dataset.clipped = '';
     // Measured above, then shown.
     frame.dataset.open = '';

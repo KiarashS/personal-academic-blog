@@ -19,6 +19,7 @@ import { NavigationProgress } from './NavigationProgress';
 import { NoticeBanner } from './NoticeBanner';
 import { NavGroup } from './NavGroup';
 import { PageMeta } from './PageMeta';
+import { tooltips } from '../lib/tooltips';
 import { RouteBoundary } from './RouteBoundary';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -121,6 +122,9 @@ function FooterCredit() {
 }
 
 export function Layout() {
+  // Tooltips in the popovers' style for the icons marked `data-tip` and the
+  // abbreviations in posts (src/lib/tooltips.ts): one listener for the page.
+  useEffect(() => tooltips(), []);
   // Through `useToday`, like the openings: read straight off the clock, the
   // year in the prerendered footer disagreed with the browser's from 1 January
   // until the next deploy, and React redrew every page to settle it.

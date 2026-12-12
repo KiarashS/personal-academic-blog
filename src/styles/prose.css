@@ -2656,6 +2656,34 @@
   bottom: -6px;
 }
 
+/* A tooltip in the same frame (src/lib/tooltips.ts): an icon's word, or an
+   abbreviation over the words it stands for, small and in the sans. */
+.ref-preview-frame.tip {
+  color: var(--text);
+  font-family: var(--sans);
+  hyphens: manual;
+  max-width: min(18rem, calc(100vw - 16px));
+  padding: 0.55rem 0.8rem 0.6rem;
+  text-align: left;
+}
+
+.tip__title {
+  color: var(--accent);
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tip__text {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin-top: 0.2rem;
+}
+
 .ref-preview {
   border-radius: 10px;
   font-size: 0.9rem;
