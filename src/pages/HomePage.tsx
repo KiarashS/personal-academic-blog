@@ -215,7 +215,13 @@ export function HomePage() {
         {nameStyleRandom
           ? (['text', 'signature'] as const).map((as) => heading(as, true))
           : heading(nameStyle, false)}
-        {siteConfig.home.butterfly ? <Butterfly /> : null}
+        {siteConfig.home.butterfly ? (
+          <Butterfly
+            note={
+              siteConfig.home.butterflyNote.text.trim() ? siteConfig.home.butterflyNote : undefined
+            }
+          />
+        ) : null}
         <p className="banner__tagline">{tagline}</p>
         <HomeBody />
         {links.length > 0 ? (

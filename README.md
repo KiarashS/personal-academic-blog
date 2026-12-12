@@ -2809,6 +2809,7 @@ home: {
   nameStyle: 'signature', // 'signature' writes the name; 'text' sets it as type
   nameStyleRandom: true,  // text or signature by chance each visit; nameStyle without scripts
   butterfly: true,        // a butterfly that lands on the name's last letter
+  butterflyNote: { title: 'Why a butterfly?', text: '…' }, // its popover; empty text for none
   nameText: '',           // the words for 'text'; empty uses the site's title
   signatureFile: 'signature-damion.svg', // which drawing 'signature' writes, in src/content
   signatureTilt: -3,      // degrees, the way a signed page is never square
@@ -2855,9 +2856,11 @@ The pick holds until the reader loads a page afresh. With scripts off,
 `nameStyle` is the one that shows. Off, `nameStyle` is always the one.
 
 `home.butterfly`, also on by default, sends a butterfly in once the name is
-written. It crosses the page from the left at about the name's height,
-fluttering, drops onto the top of the name's last letter (the "h" of Kiarash)
-and rests there, opening and closing its wings now and then.
+written: a golden monarch, black-veined, with a black border dotted in white,
+drawn in `src/components/ButterflyDrawing.tsx`. It crosses the page from the
+left at about the name's height, fluttering, drops onto the top of the name's
+last letter (the "h" of Kiarash) and rests there, beating its wings twice
+every few seconds.
 
 - With the name as type, it sets off as the stroke under the name starts, and
   lands on the letter's ascender, found from the font's own measurements.
@@ -2867,11 +2870,17 @@ and rests there, opening and closing its wings now and then.
   that writes the name again sends it off, and it comes back when the new ink
   is down.
 
-It is drawn in `src/components/Butterfly.tsx` and flies the path
-`flightPath` in `src/lib/butterfly.ts` works out. It is hidden from screen
-readers and takes no clicks. A reader who asks for less motion, or who comes
-back to the front page from another, finds it already resting with its wings
-still. With scripts off there is no butterfly.
+Once it has landed, pointing at it, focusing it from the keyboard or tapping
+it opens `home.butterflyNote` in a popover above it: a title and a few lines
+saying why it is there. A tap elsewhere or Escape closes it. The resting
+butterfly is a button named by the note's title, with the note as its
+description; flying, it takes no pointer and no focus. With an empty `text`
+it is decoration instead, hidden from screen readers.
+
+`src/components/Butterfly.tsx` flies it along the path `flightPath` in
+`src/lib/butterfly.ts` works out. A reader who asks for less motion, or who
+comes back to the front page from another, finds it already resting with its
+wings still. With scripts off there is no butterfly.
 
 `{{latest_posts}}` in `src/content/home.md` puts a small chevron button where
 it stands, and behind it a list of the newest posts: title, date, and a link to

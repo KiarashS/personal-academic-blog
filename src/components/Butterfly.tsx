@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { ButterflyDrawing } from './ButterflyDrawing';
 import {
   flightPath,
   REST_TILT,
@@ -101,15 +102,22 @@ function signatureTarget(svg: SVGSVGElement): Point | null {
  * closes its wings now and then, as a butterfly basking does.
  *
  * Its drawing is in the page from the start, out of sight, so the server and
- * the browser agree; everything it does is in here. It is decoration, hidden
- * from screen readers and from the pointer. A reader who asks for less motion,
- * or who comes back to the front page from another, finds it already there.
+ * the browser agree; everything it does is in here. A reader who asks for
+ * less motion, or who comes back to the front page from another, finds it
+ * already there.
+ *
+ * With a `note`, the resting butterfly is a button: pointing at it, focusing
+ * it or tapping it shows the note in a popover above it, which says why it is
+ * there. Flying, it takes no pointer and no focus. Without a note it is
+ * decoration, hidden from screen readers and from the pointer.
  */
-export function Butterfly() {
-  const ref = useRef<HTMLSpanElement>(null);
+export function Butterfly({ note }: { note?: { title: string; text: string } }) {
+  const ref = useRef<HTMLButtonElement & HTMLSpanElement>(null);
+  const noteRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const butterfly = ref.current;
+    const popover = noteRef.current;
     const container = butterfly?.parentElement;
     if (!butterfly || !container) return;
 
@@ -141,12 +149,48 @@ export function Butterfly() {
       return `translate(${x - width * FEET.x}px, ${y - height * FEET.y}px) rotate(${rotate}deg)`;
     };
 
+    /**
+     * The note above the resting butterfly, centred on it and kept inside the
+     * frame's width; its little arrow stays pointing at the butterfly.
+     */
+    const placeNote = (at: Point) => {
+      if (!popover) return;
+      const width = popover.offsetWidth;
+      const room = container.clientWidth;
+      const left = Math.max(0, Math.min(at.x - width / 2, room - width));
+      const top = at.y - butterfly.offsetHeight * FEET.y - popover.offsetHeight - 10;
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+      popover.style.setProperty('--arrow-x', `${at.x - left}px`);
+    };
+
+    const setOpen = (open: boolean) => {
+      if (!popover) return;
+      if (open) popover.dataset.open = '';
+      else delete popover.dataset.open;
+      butterfly.setAttribute('aria-expanded', String(open));
+    };
+
     const rest = () => {
       const at = target();
       if (!at) return;
       butterfly.style.transform = transform({ ...at, rotate: REST_TILT });
       butterfly.dataset.state = 'resting';
       resting = true;
+      if (popover) {
+        butterfly.tabIndex = 0;
+        placeNote(at);
+      }
+    };
+
+    /** Taking off: no pointer, no focus, no note. */
+    const takeOff = () => {
+      butterfly.dataset.state = 'flying';
+      resting = false;
+      if (popover) {
+        butterfly.tabIndex = -1;
+        setOpen(false);
+      }
     };
 
     /**
@@ -163,8 +207,7 @@ export function Butterfly() {
       if (!to || gone) return;
       const steps = flightPath(offstage(to), to);
       flight?.cancel();
-      butterfly.dataset.state = 'flying';
-      resting = false;
+      takeOff();
       flight = butterfly.animate(
         steps.map((step) => ({ transform: transform(step) })),
         { duration: FLIGHT_MS, easing: 'linear', fill: 'forwards' },
@@ -184,10 +227,9 @@ export function Butterfly() {
       if (!resting && !flight) return;
       const from = target();
       flight?.cancel();
-      resting = false;
+      takeOff();
       if (!from) return;
       const away = offstage({ x: from.x, y: from.y - 120 });
-      butterfly.dataset.state = 'flying';
       flight = butterfly.animate(
         [
           { transform: transform({ ...from, rotate: REST_TILT }) },
@@ -234,6 +276,24 @@ export function Butterfly() {
     // the fonts are in.
     void document.fonts.ready.then(start);
 
+    // A tap or a click opens the note and a second one closes it: on a phone
+    // there is no pointing, and a reader who clicked may want it kept open.
+    // A tap anywhere else, or Escape, closes it.
+    const toggle = () => {
+      if (resting) setOpen(!popover?.hasAttribute('data-open'));
+    };
+    const outside = (event: PointerEvent) => {
+      if (!butterfly.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    if (popover) {
+      butterfly.addEventListener('click', toggle);
+      document.addEventListener('pointerdown', outside);
+      document.addEventListener('keydown', escape);
+    }
+
     // A resting butterfly follows its letter when the page reflows.
     const observer = new ResizeObserver(() => {
       if (resting) rest();
@@ -244,56 +304,40 @@ export function Butterfly() {
       gone = true;
       window.clearTimeout(timer);
       window.removeEventListener(SIGNATURE_PLAY, onSignature);
+      butterfly.removeEventListener('click', toggle);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
       observer.disconnect();
       flight?.cancel();
     };
   }, []);
 
+  if (!note) {
+    return (
+      <span aria-hidden="true" className="butterfly" data-state="hidden" ref={ref}>
+        <ButterflyDrawing />
+      </span>
+    );
+  }
+
   return (
-    <span aria-hidden="true" className="butterfly" data-state="hidden" ref={ref}>
-      <svg focusable="false" viewBox="-50 -50 100 100">
-        <defs>
-          <linearGradient id="bf-fore" x1="0" x2="1" y1="1" y2="0">
-            <stop offset="0" stopColor="#5b21b6" />
-            <stop offset="0.45" stopColor="#2563eb" />
-            <stop offset="0.8" stopColor="#06b6d4" />
-            <stop offset="1" stopColor="#5eead4" />
-          </linearGradient>
-          <linearGradient id="bf-hind" x1="0" x2="0.6" y1="0" y2="1">
-            <stop offset="0" stopColor="#db2777" />
-            <stop offset="0.55" stopColor="#f97316" />
-            <stop offset="1" stopColor="#facc15" />
-          </linearGradient>
-        </defs>
-        {/* Drawn from above, head up. Each side is one group that folds about
-            the body, the right one the left mirrored. */}
-        {(['left', 'right'] as const).map((side) => (
-          <g className={`butterfly__wing butterfly__wing--${side}`} key={side}>
-            <g transform={side === 'right' ? 'scale(-1 1)' : undefined}>
-              <path
-                className="butterfly__hind"
-                d="M-2 1C-14 0-30 8-33 20c-3 11 3 19 11 18 8-1 15-11 18-21 1-5 2-11 2-16Z"
-                fill="url(#bf-hind)"
-              />
-              <path
-                className="butterfly__fore"
-                d="M-2-4C-10-17-26-34-41-34c-8 0-10 7-8 15 3 12 18 19 32 20 7 0 12-2 15-5Z"
-                fill="url(#bf-fore)"
-              />
-              <path className="butterfly__veins" d="M-3-3-38-28M-3-3-44-15M-3 2-28 28M-3 2-14 33" />
-              <circle className="butterfly__spot" cx="-40" cy="-26" r="2.6" />
-              <circle className="butterfly__spot" cx="-34" cy="-30" r="1.7" />
-              <circle className="butterfly__spot" cx="-45" cy="-19" r="1.6" />
-              <circle className="butterfly__spot butterfly__spot--eye" cx="-23" cy="27" r="3.2" />
-            </g>
-          </g>
-        ))}
-        <path className="butterfly__antenna" d="M-1-11C-4-20-8-26-12-29M1-11C4-20 8-26 12-29" />
-        <circle className="butterfly__tip" cx="-12" cy="-29" r="1.6" />
-        <circle className="butterfly__tip" cx="12" cy="-29" r="1.6" />
-        <ellipse className="butterfly__body" cx="0" cy="3" rx="2.6" ry="14" />
-        <circle className="butterfly__body" cx="0" cy="-11" r="3" />
-      </svg>
-    </span>
+    <>
+      <button
+        aria-describedby="butterfly-note"
+        aria-expanded="false"
+        aria-label={note.title}
+        className="butterfly"
+        data-state="hidden"
+        ref={ref}
+        tabIndex={-1}
+        type="button"
+      >
+        <ButterflyDrawing />
+      </button>
+      <span className="butterfly-note" id="butterfly-note" ref={noteRef} role="tooltip">
+        <strong className="butterfly-note__title">{note.title}</strong>
+        <span className="butterfly-note__text">{note.text}</span>
+      </span>
+    </>
   );
 }

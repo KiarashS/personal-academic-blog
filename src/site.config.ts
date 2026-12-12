@@ -454,6 +454,12 @@ export interface HomeConfig {
    * already settled, for a reader who asks for less motion.
    */
   butterfly: boolean;
+  /**
+   * What the butterfly says when a reader points at it, focuses it or taps it
+   * once it has landed: a popover above it, `title` over `text`. An empty
+   * `text` leaves it a decoration with nothing to show.
+   */
+  butterflyNote: { title: string; text: string };
   /** The words for `nameStyle: 'text'`. Empty is the site's `title`. */
   nameText: string;
   /**
@@ -732,6 +738,15 @@ export const siteConfig: SiteConfig = {
     nameStyleRandom: true,
     // A butterfly that lands on the name's last letter.
     butterfly: true,
+    // Shown above the butterfly once it has landed, on hover, focus or a tap;
+    // an empty text shows nothing.
+    butterflyNote: {
+      title: 'Why a butterfly?',
+      text:
+        "My mother's name is Butterfly. She is my heart and my whole world, the one " +
+        'light I can always find when everything else goes dark. Wherever my name is ' +
+        'written, she lands beside it.',
+    },
     // the words for 'text'; empty uses your site title
     nameText: 'Kiarash',
     // For 'signature': signature-damion.svg, signature-sacramento.svg,
