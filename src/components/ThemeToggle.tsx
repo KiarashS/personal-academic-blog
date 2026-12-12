@@ -1,6 +1,28 @@
 import { ThemeIcon } from './ThemeIcon';
 import { useTheme } from './ThemeProvider';
 
+/** What each state says: its name, and what a click does. */
+const STATES = [
+  {
+    state: 'auto',
+    label: 'Theme follows your system. Switch to light.',
+    title: 'Theme: system',
+    text: 'Follows your device. Click for light.',
+  },
+  {
+    state: 'light',
+    label: 'Theme is light. Switch to dark.',
+    title: 'Theme: light',
+    text: 'Click for dark.',
+  },
+  {
+    state: 'dark',
+    label: 'Theme is dark. Follow your system instead.',
+    title: 'Theme: dark',
+    text: 'Click to follow your device.',
+  },
+] as const;
+
 /**
  * Three states, cycled in order. Which icon and label show is decided by CSS
  * from the `data-theme` attribute, not by React: the markup is then identical
@@ -11,29 +33,28 @@ import { useTheme } from './ThemeProvider';
  * the loudest thing in the line; what it needed was not an edge but a mark
  * worth looking at and a target worth aiming at, and it has both now.
  *
- * The tooltip goes on each state's span rather than on the button, because
- * which state shows is a CSS decision here and an attribute on the button
- * could not follow it. Only one span is ever displayed, so only one tooltip
- * can appear; each says exactly what its hidden label says, so a screen reader
- * has nothing extra to read.
+ * Each state carries its own tooltip, drawn like the front page's popovers
+ * (`.theme-toggle__tip`), because which state shows is a CSS decision and one
+ * tooltip on the button could not follow it. It replaced the browser's own
+ * `title` tooltip, which cannot be styled. It is shown for a pointer that
+ * rests on the button and for keyboard focus, and hidden from screen readers,
+ * which read the state's label instead: the two say the same thing.
  */
 export function ThemeToggle() {
   const { cycle } = useTheme();
 
   return (
     <button type="button" className="header-icon theme-toggle" onClick={cycle}>
-      <span className="theme-toggle__auto" title="Theme follows your system. Switch to light.">
-        <ThemeIcon of="auto" />
-        <span className="visually-hidden">Theme follows your system. Switch to light.</span>
-      </span>
-      <span className="theme-toggle__light" title="Theme is light. Switch to dark.">
-        <ThemeIcon of="light" />
-        <span className="visually-hidden">Theme is light. Switch to dark.</span>
-      </span>
-      <span className="theme-toggle__dark" title="Theme is dark. Follow your system instead.">
-        <ThemeIcon of="dark" />
-        <span className="visually-hidden">Theme is dark. Follow your system instead.</span>
-      </span>
+      {STATES.map(({ state, label, title, text }) => (
+        <span className={`theme-toggle__${state}`} key={state}>
+          <ThemeIcon of={state} />
+          <span className="visually-hidden">{label}</span>
+          <span aria-hidden="true" className="theme-toggle__tip">
+            <span className="theme-toggle__tip-title">{title}</span>
+            <span className="theme-toggle__tip-text">{text}</span>
+          </span>
+        </span>
+      ))}
     </button>
   );
 }

@@ -793,6 +793,101 @@ video {
 
 .theme-toggle {
   font: inherit;
+  position: relative;
+}
+
+/*
+ * The toggle's tooltip, drawn like the front page's popovers (the butterfly's
+ * note, the latest posts): the same border, corners, shadow and padding, an
+ * accent title, and an arrow on its top edge pointing up at the icon. Under
+ * the button and lined up with its right edge, since the button sits at the
+ * right of the header and a centred box would run past the window.
+ *
+ * It opens after a short wait, as the browser's own tooltip did, so a pointer
+ * crossing the header on its way somewhere else does not set it off, and
+ * closes at once. Only for a pointer that can rest on the button, not after a
+ * tap, and for keyboard focus.
+ */
+.theme-toggle__tip {
+  background: var(--bg);
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
+  color: var(--text);
+  cursor: default;
+  font-family: var(--sans);
+  opacity: 0;
+  padding: 0.7rem 0.9rem 0.75rem;
+  pointer-events: none;
+  position: absolute;
+  right: -0.25rem;
+  text-align: left;
+  top: calc(100% + 0.55rem);
+  transform: translateY(-4px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    visibility 0s linear 120ms;
+  visibility: hidden;
+  white-space: nowrap;
+  z-index: 40;
+}
+
+/* The arrow, over the middle of the 17px icon in its 0.45rem of padding. */
+.theme-toggle__tip::after {
+  background: var(--bg);
+  border-left: 1px solid var(--rule-strong);
+  border-top: 1px solid var(--rule-strong);
+  content: '';
+  height: 10px;
+  position: absolute;
+  right: calc(0.25rem + 0.45rem + 8.5px - 5px);
+  top: -6px;
+  transform: rotate(45deg);
+  width: 10px;
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover .theme-toggle__tip {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 150ms ease 400ms,
+      transform 150ms ease 400ms,
+      visibility 0s linear 400ms;
+    visibility: visible;
+  }
+}
+
+.theme-toggle:focus-visible .theme-toggle__tip {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle__tip {
+    transform: none;
+  }
+}
+
+.theme-toggle__tip-title {
+  color: var(--accent);
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+}
+
+.theme-toggle__tip-text {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
 .site-footer {
@@ -3950,6 +4045,16 @@ h1 + .author-card {
 
 .butterfly[data-state='resting'] {
   pointer-events: auto;
+}
+
+/* A target a finger can find: on a phone the butterfly is 24px across, and a
+   tap needs about 44. The button's own pseudo-element reaches 10px past it on
+   every side, invisible, and takes the pointer when the butterfly does. */
+.butterfly::after {
+  border-radius: 50%;
+  content: '';
+  inset: -10px;
+  position: absolute;
 }
 
 .butterfly:focus-visible {
