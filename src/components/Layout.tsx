@@ -50,7 +50,23 @@ function ScrollToTop() {
  * a build, the original on the dev server, as the front page's is. Its `alt`
  * is empty because the name follows it, and a screen reader would say the
  * name twice.
+ *
+ * A linked credit has a tooltip drawn like the site's other popovers
+ * (`.site-credit__tip`): the name, and where the link goes. Outside the link,
+ * so the link's name stays the credit's, and its description for a screen
+ * reader.
  */
+function creditDestination(href: string, name: string): string {
+  if (isExternal(href)) {
+    try {
+      return `Visit ${new URL(href).host.replace(/^www\./, '')}`;
+    } catch {
+      return `Visit ${href}`;
+    }
+  }
+  return href.replace(/\/+$/, '') === '/about' ? `More about ${name}` : `Open ${href}`;
+}
+
 function FooterCredit() {
   const credit = footerCredit();
   if (!credit) return null;
@@ -80,15 +96,23 @@ function FooterCredit() {
     <p className="site-credit">
       <span>{credit.text}</span>{' '}
       {credit.href ? (
-        isExternal(credit.href) ? (
-          <a className="site-credit__who" href={credit.href}>
-            {who}
-          </a>
-        ) : (
-          <Link className="site-credit__who" to={credit.href}>
-            {who}
-          </Link>
-        )
+        <span className="site-credit__anchor">
+          {isExternal(credit.href) ? (
+            <a aria-describedby="site-credit-tip" className="site-credit__who" href={credit.href}>
+              {who}
+            </a>
+          ) : (
+            <Link aria-describedby="site-credit-tip" className="site-credit__who" to={credit.href}>
+              {who}
+            </Link>
+          )}
+          <span className="site-credit__tip" id="site-credit-tip">
+            <span className="site-credit__tip-title">{credit.name}</span>
+            <span className="site-credit__tip-text">
+              {creditDestination(credit.href, credit.name)}
+            </span>
+          </span>
+        </span>
       ) : (
         <span className="site-credit__who">{who}</span>
       )}

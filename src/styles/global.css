@@ -966,6 +966,100 @@ a.site-credit__who:hover .site-credit__name {
   text-decoration-color: var(--link-rule);
 }
 
+/*
+ * The credit's tooltip, drawn like the site's other popovers: above the
+ * credit, since it is the last thing on the page, and lined up with its left
+ * edge rather than centred on it, since the credit starts at the page's left
+ * edge and a centred box would run off a phone's screen. The arrow points
+ * down at the portrait. It opens after a short wait for a resting pointer,
+ * and at once for keyboard focus.
+ */
+.site-credit__anchor {
+  display: inline-flex;
+  position: relative;
+}
+
+.site-credit__tip {
+  background: var(--bg);
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  bottom: calc(100% + 0.45rem);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
+  color: var(--text);
+  font-family: var(--sans);
+  hyphens: manual;
+  left: -0.6rem;
+  opacity: 0;
+  padding: 0.7rem 0.9rem 0.75rem;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(4px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    visibility 0s linear 120ms;
+  visibility: hidden;
+  white-space: nowrap;
+  z-index: 40;
+}
+
+/* Over the middle of the 1.75rem portrait. */
+.site-credit__tip::after {
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule-strong);
+  border-right: 1px solid var(--rule-strong);
+  bottom: -6px;
+  content: '';
+  height: 10px;
+  left: calc(0.6rem + 0.875rem - 5px);
+  position: absolute;
+  transform: rotate(45deg);
+  width: 10px;
+}
+
+@media (hover: hover) {
+  .site-credit__anchor:hover .site-credit__tip {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 150ms ease 300ms,
+      transform 150ms ease 300ms,
+      visibility 0s linear 300ms;
+    visibility: visible;
+  }
+}
+
+.site-credit__anchor:has(:focus-visible) .site-credit__tip {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-credit__tip {
+    transform: none;
+  }
+}
+
+.site-credit__tip-title {
+  color: var(--accent);
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.site-credit__tip-text {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin-top: 0.25rem;
+}
+
 .site-credit__photo {
   aspect-ratio: 1;
   background: var(--bg-subtle);
@@ -4163,8 +4257,8 @@ h1 + .author-card {
  * a resting one takes the pointer.
  */
 .butterfly {
-  --butterfly-glow: drop-shadow(0 0 2px rgb(251 191 36 / 55%))
-    drop-shadow(0 0 7px rgb(245 158 11 / 35%));
+  --butterfly-glow: drop-shadow(0 0 1.5px rgb(251 191 36 / 40%))
+    drop-shadow(0 0 5px rgb(245 158 11 / 18%));
 
   appearance: none;
   aspect-ratio: 1;
@@ -4270,7 +4364,8 @@ h1 + .author-card {
 
 /*
  * On the dark theme, a lantern: a soft gold glow around the butterfly, as if
- * it gave off light, where black edges on a near-black page otherwise let its
+ * it gave off light, kept close to its edges (a wider, stronger one spread a
+ * haze over the letters around it), where black edges on a near-black page otherwise let its
  * outline sink into the background. At rest the glow brightens with each pair
  * of wing beats and settles again, on the same clock as the beats. The light
  * theme keeps the plain shadow under it: on a pale page a glow reads as a
@@ -4304,7 +4399,7 @@ h1 + .author-card {
   }
 
   11% {
-    filter: drop-shadow(0 0 3px rgb(251 191 36 / 85%)) drop-shadow(0 0 12px rgb(245 158 11 / 60%));
+    filter: drop-shadow(0 0 2px rgb(251 191 36 / 60%)) drop-shadow(0 0 8px rgb(245 158 11 / 30%));
   }
 }
 
