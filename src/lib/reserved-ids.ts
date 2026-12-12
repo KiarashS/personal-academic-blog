@@ -24,6 +24,8 @@ export const RESERVED_IDS = [
   'series-heading',
   'share-heading',
   'shortcuts-title',
+  // The footer credit's popover, which its link points at as a description.
+  'site-credit-tip',
 ] as const;
 
 export const isReservedId = (id: string): boolean =>
