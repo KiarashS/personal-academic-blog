@@ -4348,13 +4348,56 @@ h1 + .author-card {
   pointer-events: none;
   position: absolute;
   top: 0;
-  width: 0.8em;
+
+  /* Never under 37px: as 0.8em of the name's size alone, it shrank with the
+     name to 30px on a phone, where the veins, the dotted border and the spots
+     ran together into a yellow mark. A butterfly keeps its size when the type
+     beside it gets smaller. On a desktop 0.8em is the larger, 38px. */
+  width: max(0.8em, 37px);
   z-index: 3;
 }
 
 .butterfly[data-state='flying'],
 .butterfly[data-state='resting'] {
   opacity: 1;
+}
+
+/*
+ * The ripple as it lands: one thin ring of the accent spreading from where it
+ * touched down and fading, to say there is something here without saying
+ * what. Once per landing, never again while it rests, not on a return to the
+ * front page, where it is already resting, and not for a reader who asks for
+ * less motion (Butterfly.tsx adds it only after a flight).
+ */
+.butterfly-ripple {
+  animation: butterfly-ripple 900ms cubic-bezier(0.2, 0.6, 0.35, 1) forwards;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  height: var(--ripple-size);
+  left: calc(var(--ripple-x) - var(--ripple-size) / 2);
+  pointer-events: none;
+  position: absolute;
+  top: calc(var(--ripple-y) - var(--ripple-size) / 2);
+  width: var(--ripple-size);
+  z-index: 2;
+}
+
+@keyframes butterfly-ripple {
+  from {
+    opacity: 0.6;
+    transform: scale(0.55);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .butterfly-ripple {
+    display: none;
+  }
 }
 
 .butterfly[data-state='resting'] {

@@ -224,9 +224,28 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
           flight?.cancel();
           flight = null;
           rest();
+          ripple(to);
         },
         () => {},
       );
+    };
+
+    /**
+     * One ring spreading from where it touched down (`.butterfly-ripple`):
+     * after a flight only, so never on a return, where it is already resting.
+     * Centred on its body, which sits above its feet.
+     */
+    const ripple = (at: Point) => {
+      if (reduced || gone) return;
+      const ring = document.createElement('span');
+      ring.className = 'butterfly-ripple';
+      ring.setAttribute('aria-hidden', 'true');
+      const size = butterfly.offsetWidth;
+      ring.style.setProperty('--ripple-size', `${size}px`);
+      ring.style.setProperty('--ripple-x', `${at.x}px`);
+      ring.style.setProperty('--ripple-y', `${at.y - butterfly.offsetHeight * (FEET.y - 0.5)}px`);
+      ring.addEventListener('animationend', () => ring.remove(), { once: true });
+      container.append(ring);
     };
 
     /** Up and away to the top left, before the name is written again. */

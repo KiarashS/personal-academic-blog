@@ -2864,7 +2864,11 @@ written: a golden monarch, black-veined, with a black border dotted in white,
 drawn in `src/components/ButterflyDrawing.tsx`. It crosses the page from the
 left at about the name's height, fluttering, drops onto the top of the name's
 last letter (the "h" of Kiarash) and rests there, beating its wings twice
-every few seconds. On the dark theme it glows softly gold, as if it gave off
+every few seconds. As it touches down, one thin ring of the accent spreads
+from it and fades, a hint that it is there to be pointed at; once per landing,
+never on a return to the front page. It is 0.8 of the name's size and never
+under 37px, so on a phone, where the name is smaller, it keeps the size that
+shows its pattern. On the dark theme it glows softly gold, as if it gave off
 light, and the glow brightens with each pair of beats; black edges on the
 near-black page would otherwise lose its outline. The light theme keeps a
 plain shadow under it.
