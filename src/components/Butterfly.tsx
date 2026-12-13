@@ -18,8 +18,8 @@ import {
  */
 const RIPPLES = [
   { delay: 0, opacity: 0.6, scale: 2.2 },
-  { delay: 180, opacity: 0.4, scale: 2.1 },
-  { delay: 440, opacity: 0.25, scale: 1.9 },
+  { delay: 260, opacity: 0.4, scale: 2.1 },
+  { delay: 620, opacity: 0.25, scale: 1.9 },
 ];
 
 /** How long the flight in takes, and the one away when the name is written again. */
@@ -253,7 +253,7 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
       const size = butterfly.offsetWidth;
       const y = at.y - butterfly.offsetHeight * (FEET.y - 0.5);
       // Three, as on water: each a moment after the last and fainter, the
-      // whole over in about 1.3 seconds.
+      // whole over in about 1.5 seconds.
       RIPPLES.forEach(({ delay, opacity, scale }) => {
         const ring = document.createElement('span');
         ring.className = 'butterfly-ripple';
