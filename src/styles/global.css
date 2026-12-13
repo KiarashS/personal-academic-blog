@@ -4031,51 +4031,18 @@ h1 + .author-card {
 
 /* The light: the Featured pill's, in a near-white sheen of the accent rather
    than more accent, which on an accent ring would not show, and rather than
-   the page's background, which in dark mode ran round as a shadow. Out of
-   sight until a pointer arrives. */
+   the page's background, which in dark mode ran round as a shadow. Its own
+   svg over the rim's, out of sight until a pointer arrives; `useGlint` in
+   Avatar.tsx turns it once round. Each dash's head is 24 along its pattern,
+   so an offset of 24 puts the head at the top, where the lap starts. */
 .banner__avatar-glint {
   opacity: 0;
+  will-change: transform, opacity;
 }
 
 .banner__avatar-glint circle {
   stroke: color-mix(in oklab, var(--accent) 20%, white);
-}
-
-/* One lap from the top and back to it, and gone: started each time a pointer
-   comes onto the portrait, since an animation that is removed and given back
-   plays again. Only for a pointer that can rest there, not a tap. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .banner__avatar:hover .banner__avatar-glint {
-    animation: avatar-glint-show 1.4s ease-in-out;
-  }
-
-  .banner__avatar:hover .banner__avatar-glint circle {
-    animation: avatar-glint 1.4s cubic-bezier(0.45, 0, 0.25, 1);
-  }
-}
-
-/* Each dash's head is 24 along its pattern; starting the offset at 24 puts it
-   at the top, and a full 100 later it is back there. */
-@keyframes avatar-glint {
-  from {
-    stroke-dashoffset: 24;
-  }
-
-  to {
-    stroke-dashoffset: -76;
-  }
-}
-
-@keyframes avatar-glint-show {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  12%,
-  80% {
-    opacity: 1;
-  }
+  stroke-dashoffset: 24;
 }
 
 /* Drawn when the reader arrives, not each time they come back: like the
