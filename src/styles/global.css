@@ -4397,7 +4397,7 @@ h1 + .author-card {
 
   100% {
     opacity: 0;
-    transform: scale(2.2);
+    transform: scale(var(--ripple-scale, 2.2));
   }
 }
 
