@@ -9,6 +9,13 @@ import {
   type SignaturePlay,
 } from '../lib/butterfly';
 
+/** The rings as it lands: when each starts, and how strong it starts. */
+const RIPPLES = [
+  { delay: 0, opacity: 0.6 },
+  { delay: 180, opacity: 0.4 },
+  { delay: 360, opacity: 0.25 },
+];
+
 /** How long the flight in takes, and the one away when the name is written again. */
 const FLIGHT_MS = 3600;
 const LEAVE_MS = 900;
@@ -237,15 +244,22 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
      */
     const ripple = (at: Point) => {
       if (reduced || gone) return;
-      const ring = document.createElement('span');
-      ring.className = 'butterfly-ripple';
-      ring.setAttribute('aria-hidden', 'true');
       const size = butterfly.offsetWidth;
-      ring.style.setProperty('--ripple-size', `${size}px`);
-      ring.style.setProperty('--ripple-x', `${at.x}px`);
-      ring.style.setProperty('--ripple-y', `${at.y - butterfly.offsetHeight * (FEET.y - 0.5)}px`);
-      ring.addEventListener('animationend', () => ring.remove(), { once: true });
-      container.append(ring);
+      const y = at.y - butterfly.offsetHeight * (FEET.y - 0.5);
+      // Three, as on water: each a moment after the last and fainter, the
+      // whole over in about 1.3 seconds.
+      RIPPLES.forEach(({ delay, opacity }) => {
+        const ring = document.createElement('span');
+        ring.className = 'butterfly-ripple';
+        ring.setAttribute('aria-hidden', 'true');
+        ring.style.setProperty('--ripple-size', `${size}px`);
+        ring.style.setProperty('--ripple-x', `${at.x}px`);
+        ring.style.setProperty('--ripple-y', `${y}px`);
+        ring.style.setProperty('--ripple-opacity', String(opacity));
+        ring.style.animationDelay = `${delay}ms`;
+        ring.addEventListener('animationend', () => ring.remove(), { once: true });
+        container.append(ring);
+      });
     };
 
     /** Up and away to the top left, before the name is written again. */

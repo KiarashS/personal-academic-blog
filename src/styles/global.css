@@ -4363,14 +4363,15 @@ h1 + .author-card {
 }
 
 /*
- * The ripple as it lands: one thin ring of the accent spreading from where it
- * touched down and fading, to say there is something here without saying
- * what. Once per landing, never again while it rests, not on a return to the
+ * The ripples as it lands: three thin rings of the accent spreading from
+ * where it touched down, each a moment after the last and fainter, as on
+ * water, to say there is something here without saying what. Once per landing, never again while it rests, not on a return to the
  * front page, where it is already resting, and not for a reader who asks for
  * less motion (Butterfly.tsx adds it only after a flight).
  */
 .butterfly-ripple {
-  animation: butterfly-ripple 900ms cubic-bezier(0.2, 0.6, 0.35, 1) forwards;
+  /* `both`: a ring waiting for its turn is already at its first frame, unseen. */
+  animation: butterfly-ripple 900ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
   border: 1.5px solid var(--accent);
   border-radius: 50%;
   height: var(--ripple-size);
@@ -4382,13 +4383,19 @@ h1 + .author-card {
   z-index: 2;
 }
 
+/* Unseen at the start, so a ring waiting its turn shows nothing, then at its
+   strength almost at once, then gone as it spreads. */
 @keyframes butterfly-ripple {
-  from {
-    opacity: 0.6;
+  0% {
+    opacity: 0;
     transform: scale(0.55);
   }
 
-  to {
+  8% {
+    opacity: var(--ripple-opacity, 0.6);
+  }
+
+  100% {
     opacity: 0;
     transform: scale(2.2);
   }
