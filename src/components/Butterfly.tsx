@@ -11,15 +11,15 @@ import {
 
 /**
  * The rings as it lands: when each starts, how strong it starts and how far
- * it spreads, in the butterfly's widths. Each gap a little longer than the
- * last and the last ring a little shorter, so the ripple slows and weakens as
- * it goes, as the landing settles; evenly spaced, they ticked like a
- * metronome.
+ * it spreads, in the butterfly's widths. Each gap longer than the last, so
+ * the ripple slows as the landing settles; evenly spaced, they ticked like a
+ * metronome. Each fainter than the last, but every one spreads as far: a last
+ * ring that stopped short of the others looked cut off.
  */
 const RIPPLES = [
   { delay: 0, opacity: 0.6, scale: 2.2 },
-  { delay: 260, opacity: 0.4, scale: 2.1 },
-  { delay: 620, opacity: 0.25, scale: 1.9 },
+  { delay: 340, opacity: 0.4, scale: 2.2 },
+  { delay: 820, opacity: 0.25, scale: 2.2 },
 ];
 
 /** How long the flight in takes, and the one away when the name is written again. */
@@ -253,7 +253,7 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
       const size = butterfly.offsetWidth;
       const y = at.y - butterfly.offsetHeight * (FEET.y - 0.5);
       // Three, as on water: each a moment after the last and fainter, the
-      // whole over in about 1.5 seconds.
+      // whole over in about 1.7 seconds.
       RIPPLES.forEach(({ delay, opacity, scale }) => {
         const ring = document.createElement('span');
         ring.className = 'butterfly-ripple';
