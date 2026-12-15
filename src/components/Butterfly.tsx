@@ -124,11 +124,13 @@ function signatureTarget(svg: SVGSVGElement): Point | null {
  * there. Flying, it takes no pointer and no focus. Without a note it is
  * decoration, hidden from screen readers and from the pointer.
  *
- * When a pointer arrives on the resting butterfly, it is clicked or tapped,
- * or the keyboard's focus lands on it, it flutters: three soft beats, then back to
- * its resting rhythm, as if it noticed. Once per arrival, in place, never
- * taking off, so the note that opens with it stays where it is; and not at
- * all for a reader who asks for less motion.
+ * While a mouse rests on it, it beats its wings at the speed it flies with,
+ * without stopping, as links.kiarashs.ir's butterfly does; that is the
+ * stylesheet's `:hover`. A click, a tap or the keyboard's focus gives it a
+ * burst of the same beats (`.is-stirred`), since a finger or a focus ring
+ * does not rest on it the way a pointer does. In place, never taking off, so
+ * the note that opens with it stays where it is; and not at all for a reader
+ * who asks for less motion.
  */
 export function Butterfly({ note }: { note?: { title: string; text: string } }) {
   const ref = useRef<HTMLButtonElement & HTMLSpanElement>(null);
@@ -342,43 +344,24 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
     }
 
     /**
-     * Three soft beats over the resting loop, then the loop again: an
-     * animation from script outranks the stylesheet's on the same element,
-     * and when it ends the stylesheet's is back where it would have been.
+     * A burst of wing beats, 900ms of the flight's own, for a click, a tap or
+     * the keyboard's focus; a resting mouse has `:hover` for as long as it
+     * stays. The class is what the stylesheet watches. A click during a burst
+     * starts it again rather than stacking a second timer, so a run of clicks
+     * reads as one long flutter.
      */
-    let flutter: Animation[] = [];
-    // Three beats over 900ms, each closing a little less than the one before:
-    // four in 520ms, a beat every 130ms, was faster than a butterfly beats
-    // and read as a twitch rather than a stir.
-    const BEAT = [
-      { transform: 'scaleX(1)' },
-      { transform: 'scaleX(0.25)' },
-      { transform: 'scaleX(1)' },
-      { transform: 'scaleX(0.35)' },
-      { transform: 'scaleX(1)' },
-      { transform: 'scaleX(0.5)' },
-      { transform: 'scaleX(1)' },
-    ];
-    // Arriving does not start it again while it plays, so a pointer along its
-    // edge does not make it twitch; a click does, as its answer to the click.
-    const flutterNow = (again = false) => {
+    let stirred = 0;
+    const stir = () => {
       if (!resting || reduced) return;
-      if (flutter.some((beat) => beat.playState === 'running')) {
-        if (!again) return;
-        flutter.forEach((beat) => beat.cancel());
-      }
-      flutter = [...butterfly.querySelectorAll<SVGGElement>('.butterfly__wing')].map((wing) =>
-        wing.animate(BEAT, { duration: 900, easing: 'ease-in-out' }),
-      );
+      window.clearTimeout(stirred);
+      butterfly.classList.add('is-stirred');
+      stirred = window.setTimeout(() => butterfly.classList.remove('is-stirred'), 900);
     };
     const onFocus = () => {
-      if (butterfly.matches(':focus-visible')) flutterNow();
+      if (butterfly.matches(':focus-visible')) stir();
     };
-    const onArrive = () => flutterNow();
-    const onClick = () => flutterNow(true);
-    butterfly.addEventListener('pointerenter', onArrive);
-    // A click or a tap flutters it as well, the note opening with it.
-    butterfly.addEventListener('click', onClick);
+    // A click or a tap stirs it, the note opening with it.
+    butterfly.addEventListener('click', stir);
     butterfly.addEventListener('focus', onFocus);
 
     // A resting butterfly follows its letter when the page reflows.
@@ -392,10 +375,10 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
       window.clearTimeout(timer);
       window.removeEventListener(SIGNATURE_PLAY, onSignature);
       butterfly.removeEventListener('click', toggle);
-      butterfly.removeEventListener('pointerenter', onArrive);
-      butterfly.removeEventListener('click', onClick);
+      butterfly.removeEventListener('click', stir);
       butterfly.removeEventListener('focus', onFocus);
-      flutter.forEach((beat) => beat.cancel());
+      window.clearTimeout(stirred);
+      butterfly.classList.remove('is-stirred');
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', escape);
       observer.disconnect();

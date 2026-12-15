@@ -2881,10 +2881,11 @@ plain shadow under it.
   that writes the name again sends it off, and it comes back when the new ink
   is down.
 
-Once it has landed, pointing at it, focusing it from the keyboard or tapping
-it makes it flutter, three soft beats in place before it settles again (not
-for a reader who asks for less motion), and opens `home.butterflyNote` in a
-popover above it: a title and a few lines
+Once it has landed, it beats its wings at its flying speed for as long as a
+mouse rests on it, and a click, a tap or the keyboard's focus gives it a short
+burst of the same beats; it stays in place either way, and none of it plays
+for a reader who asks for less motion. Pointing at it, focusing it or tapping
+it also opens `home.butterflyNote` in a popover above it: a title and a few lines
 saying why it is there. A tap elsewhere or Escape closes it. The resting
 butterfly is a button named by the note's title, with the note as its
 description; flying, it takes no pointer and no focus. With an empty `text`
