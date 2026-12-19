@@ -21,8 +21,12 @@ const DARK_QUERY = '(prefers-color-scheme: dark)';
 interface ThemeContextValue {
   choice: ThemeChoice;
   theme: Theme;
-  /** Steps through system → light → dark → system. */
-  cycle: () => void;
+  /**
+   * Steps through system → light → dark → system. `from` is the control that
+   * asked, which the new theme spreads out from; without one, the header's
+   * toggle.
+   */
+  cycle: (from?: Element) => void;
   setChoice: (choice: ThemeChoice) => void;
 }
 
@@ -88,28 +92,61 @@ function applyChoice(next: ThemeChoice): void {
 }
 
 /**
- * A change of theme the reader made, cross-faded over 0.2s instead of every
- * colour on the screen flipping in one frame. The View Transitions API takes
- * a picture of the page, applies the change, and fades the picture out over
- * the new one (`[data-theme-fade]` in global.css sets the length). Inside its
- * callback the page has to be in its new state already, so the attribute is
- * set there and React's render of the toggle is flushed with it. Where the API
- * is missing, or the reader asks for less motion, the change is instant, as
- * before; and a change from another tab or from the operating system is not a
- * click on this page, so it is not faded either.
+ * Where the new theme spreads out from: the middle of the control that asked,
+ * or of the header's toggle when it was the keyboard, or the top right corner
+ * when no toggle is on screen.
  */
-function changeTo(next: ThemeChoice): void {
+function originOf(from?: Element): { x: number; y: number } {
+  const control =
+    from ??
+    [...document.querySelectorAll('.theme-toggle')].find(
+      (toggle) => toggle.getClientRects().length,
+    );
+  const box = control?.getBoundingClientRect();
+  return box
+    ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+    : { x: window.innerWidth, y: 0 };
+}
+
+/**
+ * A change of theme the reader made: the new theme spreads out over the old
+ * in a circle from the toggle, over 0.55s, instead of every colour on the
+ * screen flipping in one frame. The View Transitions API takes a picture of
+ * the page, applies the change and takes a second; the second is uncovered
+ * by a circle growing from the toggle until it reaches the farthest corner
+ * (`[data-theme-fade]` in global.css switches the usual cross-fade off).
+ * Inside the API's callback the page has to be in its new state already, so
+ * the attribute is set there and React's render of the toggle is flushed
+ * with it. Where the API is missing, or the reader asks for less motion, the
+ * change is instant, as before; a change from another tab or from the
+ * operating system is not a click on this page, so it is instant too.
+ */
+function changeTo(next: ThemeChoice, from?: Element): void {
   const root = document.documentElement;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still || typeof document.startViewTransition !== 'function') {
     writeChoice(next);
     return;
   }
+  const { x, y } = originOf(from);
+  const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
   root.dataset.themeFade = '';
   const transition = document.startViewTransition(() => {
     applyChoice(next);
     flushSync(() => writeChoice(next));
   });
+  void transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+        {
+          duration: 550,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    })
+    .catch(() => undefined);
   void transition.finished.finally(() => delete root.dataset.themeFade);
 }
 
@@ -141,7 +178,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setChoice = useCallback((next: ThemeChoice) => changeTo(next), []);
   const cycle = useCallback(
-    () => changeTo(ORDER[(ORDER.indexOf(getChoice()) + 1) % ORDER.length]),
+    (from?: Element) => changeTo(ORDER[(ORDER.indexOf(getChoice()) + 1) % ORDER.length], from),
     [],
   );
 

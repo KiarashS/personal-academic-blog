@@ -1158,7 +1158,7 @@ a.site-credit__who:hover .site-credit__name {
 
 .featured-row__title a {
   color: var(--text);
-  text-decoration: none;
+  text-decoration-color: transparent;
 }
 
 .featured-row__title a::after {
@@ -1172,7 +1172,6 @@ a.site-credit__who:hover .site-credit__name {
 }
 
 .featured-row:hover .featured-row__title a {
-  text-decoration: underline;
   text-decoration-color: var(--accent);
 }
 
@@ -1315,12 +1314,18 @@ a.site-credit__who:hover .site-credit__name {
   margin-bottom: 0.25rem;
 }
 
+/* Underlined only under the pointer. The underline is always there, in a
+   transparent colour, and the pointer gives it its colour: the link's 120ms
+   ease (the `a` rule) then fades it in. Switched off with
+   `text-decoration: none` instead, the shorthand also reset its colour to the
+   text's, and the hover eased from that, so for a moment the rule was drawn in
+   black (white in dark mode) before it turned the accent. The other titles that
+   are underlined on hover do the same. */
 .post-card__title a {
-  text-decoration: none;
+  text-decoration-color: transparent;
 }
 
 .post-card__title a:hover {
-  text-decoration: underline;
   text-decoration-color: var(--accent);
 }
 
@@ -2481,11 +2486,10 @@ h1 + .author-card {
 }
 
 .category-list__title a {
-  text-decoration: none;
+  text-decoration-color: transparent;
 }
 
 .category-list__title a:hover {
-  text-decoration: underline;
   text-decoration-color: var(--accent);
 }
 
@@ -3701,11 +3705,10 @@ h1 + .author-card {
 }
 
 .publication__title a {
-  text-decoration: none;
+  text-decoration-color: transparent;
 }
 
 .publication__title a:hover {
-  text-decoration: underline;
   text-decoration-color: var(--accent);
 }
 
@@ -3827,11 +3830,10 @@ h1 + .author-card {
 }
 
 .archive-list a {
-  text-decoration: none;
+  text-decoration-color: transparent;
 }
 
 .archive-list a:hover {
-  text-decoration: underline;
   text-decoration-color: var(--accent);
 }
 
@@ -3852,11 +3854,10 @@ h1 + .author-card {
 }
 
 .related__list a {
-  text-decoration: none;
+  text-decoration-color: transparent;
 }
 
 .related__list a:hover {
-  text-decoration: underline;
   text-decoration-color: var(--accent);
 }
 
@@ -5191,11 +5192,10 @@ h1 + .author-card {
 }
 
 .person__name a {
-  text-decoration: none;
+  text-decoration-color: transparent;
 }
 
 .person__name a:hover {
-  text-decoration: underline;
   text-decoration-color: var(--link-rule);
 }
 
@@ -5916,13 +5916,15 @@ a.work-card:focus-visible {
   animation-duration: 0.25s;
 }
 
-/* A change of theme from the toggle (ThemeProvider.tsx): the old colours fade
-   into the new over 0.2s, the whole page as one picture, so nothing on it
-   changes ahead of the rest. */
+/* A change of theme from the toggle (ThemeProvider.tsx): the new theme is
+   uncovered over the old by a circle growing from the toggle, the whole page
+   as one picture, so nothing on it changes ahead of the rest. The circle is
+   the script's; the usual cross-fade is off, and the old picture stays fully
+   drawn underneath until the circle has passed over it. */
 :root[data-theme-fade]::view-transition-old(root),
 :root[data-theme-fade]::view-transition-new(root) {
-  animation-duration: 0.2s;
-  animation-timing-function: ease-out;
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

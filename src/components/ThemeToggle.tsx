@@ -44,7 +44,11 @@ export function ThemeToggle() {
   const { cycle } = useTheme();
 
   return (
-    <button type="button" className="header-icon theme-toggle" onClick={cycle}>
+    <button
+      type="button"
+      className="header-icon theme-toggle"
+      onClick={(event) => cycle(event.currentTarget)}
+    >
       {STATES.map(({ state, label, title, text }) => (
         <span className={`theme-toggle__${state}`} key={state}>
           <ThemeIcon of={state} />
