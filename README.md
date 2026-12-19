@@ -1602,6 +1602,15 @@ per-tag feed at `/tags/<tag>/feed.xml` advertised on that tag's page,
 per post under `/og/` referenced by `og:image`. With `pwa.enabled` on, also `site.webmanifest` and
 `sw.js`; see Install to home screen.
 
+The cards are the image a chat app or a social site shows under a shared
+link, set in the site's Source Serif 4. A post's card carries its title, its
+authors and its date. With the `home` feature on, the front page gets its own,
+`/og/home.png`: the site's title, `home.tagline` and the portrait from
+`home.avatar` in an accent ring, or the logo if the portrait is not a file under
+`public/`. Every other page shares `/og/site.png`, with the site's `tagline`.
+Apps keep a preview for a long time once they have fetched it; Telegram's
+@WebpageBot fetches a link again when sent it.
+
 Each listed post is also written as Markdown beside its page,
 `/blog/a-post/index.md`, linked from the post's share row as "Markdown" and
 from `llms.txt`: the text for a reader's tool, or for anyone quoting a passage,

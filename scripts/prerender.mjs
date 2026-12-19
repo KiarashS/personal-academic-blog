@@ -251,7 +251,9 @@ function pageFor(route) {
     url: canonicalUrl(route),
     jsonLd: data ? serialiseJsonLd(data) : undefined,
     type: post ? 'article' : 'website',
-    image: post ? cardFor(post.slug) : cardFor('site'),
+    // The front page has its own card when render-cards.mjs drew one: with the
+    // home page on, `/` is about the person, not the writing.
+    image: post ? cardFor(post.slug) : (route === '/' && cardFor('home')) || cardFor('site'),
     feed: tag
       ? { title: `${siteConfig.title}: ${tag}`, href: canonicalUrl(`/tags/${tag}/feed.xml`) }
       : category

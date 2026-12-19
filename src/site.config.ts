@@ -728,7 +728,7 @@ export const siteConfig: SiteConfig = {
   home: {
     greeting: 'Hi, I am',
     tagline: 'A curious mind working on AI for health',
-    description: 'Kiarash Soleimanzadeh: a curious mind working on AI for health.',
+    description: 'A curious mind working on AI for health.',
     profileLinks: true,
     profileLinkStyle: 'icon', //both, icon, label
     // 'signature' draws the handwritten name; 'text' sets it as type.
