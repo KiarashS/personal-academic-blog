@@ -375,25 +375,35 @@
  * Against the right edge of the proof's last line. Drawn, not set: the body
  * face has no U+220E, and the fallback's was 6 by 8px at 17px, under the
  * x-height, a speck where a full stop for the whole proof should be. This is
- * amssymb's \blacksquare, a square a little under the capital height, sitting
- * on the baseline. It is all border and no content box, so the glyph inside
+ * amssymb's \blacksquare, a square as tall as the capitals, sitting on the
+ * baseline: Source Serif's capitals are 0.706em, two borders of 0.353em. At
+ * 0.6em it stood 10px in 17px type, a pixel above the lowercase letters, and
+ * read as a dot rather than the end of the proof. It is all border and no content box, so the glyph inside
  * (kept for feed readers, which get no stylesheet) is clipped away, and a
  * border, unlike a background, survives printing without background graphics
  * and forced colours.
  *
- * The content box is zero, not whatever is left of a 0.6em box: a phone rounds
- * each 0.3em border down to whole device pixels, which left a pixel of
- * content showing through the middle as a hole.
+ * The content box is zero, not whatever is left of the box: a phone rounds
+ * each border down to whole device pixels, which left a pixel of content
+ * showing through the middle as a hole.
  */
 .prose .theorem__qed {
-  border: 0.3em solid currentcolor;
+  border: 0.353em solid currentcolor;
+
+  /* Each border a whole pixel, rounded here rather than by the browser, and
+     the square placed from that rounded size: its bottom is meant to be on
+     the baseline, 1.182em down, and placed for the unrounded size, a phone's
+     16px type left it floating 1.4px above. Browsers without round() keep the
+     plain values above. */
+  border-width: round(0.353em, 1px);
   box-sizing: content-box;
   display: inline-block;
   float: right;
   font-style: normal;
   height: 0;
   line-height: 0;
-  margin: 0.58em 0 0 1rem;
+  margin: 0.476em 0 0 1rem;
+  margin-top: calc(1.182em - 2 * round(0.353em, 1px));
   overflow: hidden;
   width: 0;
 }
