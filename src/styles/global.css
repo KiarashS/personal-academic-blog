@@ -5004,23 +5004,67 @@ h1 + .author-card {
   scroll-margin-top: 1.5rem;
 }
 
-/* Arriving from a reference, the target says so for a moment: with several
-   equations on screen the number alone does not tell you which one you got. */
-.prose .footnotes > ol > li:target,
-.prose .equation:target {
-  background: var(--mark);
+/*
+ * Arriving from a link, the place says so for a moment: a section, a figure,
+ * a theorem, an equation, a footnote or an entry in the references is tinted,
+ * and the tint holds for a beat and fades. With several equations on screen
+ * the number alone does not tell you which one you got. `data-arrived` is set
+ * by src/lib/arrival.ts and taken off when the fade ends.
+ *
+ * The tint is a registered colour so that it can fade; the background and the
+ * ring around it are both drawn in it. The background is an image over the
+ * element's own colour, so a box with a colour of its own keeps it under the
+ * tint and after it.
+ */
+@property --arrive-tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+.prose [data-arrived] {
+  --arrive-ring: 0 0 0 0.4rem var(--arrive-tint);
+
+  background-image: linear-gradient(var(--arrive-tint), var(--arrive-tint));
   border-radius: 4px;
-  box-shadow: 0 0 0 0.4rem var(--mark);
+  box-shadow: var(--arrive-ring);
 }
 
 /* A note's number hangs outside its box, in the list's 1.25rem of padding,
    and is what says which note this is, so the tint reaches over it too: a
    second shadow, the same shape moved left by the padding, joins the first
    into one rounded box. */
-.prose .footnotes > ol > li:target {
-  box-shadow:
-    0 0 0 0.4rem var(--mark),
-    -1.25rem 0 0 0.4rem var(--mark);
+.prose .footnotes > ol > li[data-arrived] {
+  --arrive-ring: 0 0 0 0.4rem var(--arrive-tint), -1.25rem 0 0 0.4rem var(--arrive-tint);
+}
+
+.prose .code-callouts > li[data-arrived] {
+  --arrive-ring: 0 0 0 0.3rem var(--arrive-tint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prose [data-arrived] {
+    animation: arrive 1.6s ease-out both;
+  }
+}
+
+/* Still a reader who asks for less motion: the tint simply holds, until the
+   next arrival takes it. */
+@media (prefers-reduced-motion: reduce) {
+  .prose [data-arrived] {
+    --arrive-tint: var(--mark);
+  }
+}
+
+@keyframes arrive {
+  0%,
+  35% {
+    --arrive-tint: var(--mark);
+  }
+
+  100% {
+    --arrive-tint: transparent;
+  }
 }
 
 /* A number and its brackets never break across lines. */
@@ -5867,6 +5911,15 @@ a.work-card:focus-visible {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.25s;
+}
+
+/* A change of theme from the toggle (ThemeProvider.tsx): the old colours fade
+   into the new over 0.2s, the whole page as one picture, so nothing on it
+   changes ahead of the rest. */
+:root[data-theme-fade]::view-transition-old(root),
+:root[data-theme-fade]::view-transition-new(root) {
+  animation-duration: 0.2s;
+  animation-timing-function: ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

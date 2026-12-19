@@ -1349,12 +1349,16 @@
  * An equation just jumped to is tinted (global.css), and its number is what
  * says which one it is. When the formula is wider than the column the number
  * sits past the edge, out of sight until the display is scrolled, so while it
- * is the target the number is pinned to the visible edge on the tint and the
- * formula scrolls under it, fading out across the 1em gap between them.
- * Scrolled to the end, the number is back in its own place after the formula.
+ * is the target the number is pinned to the visible edge and the formula
+ * scrolls under it, fading out across the 1em gap between them. The number's
+ * ground is the tint while it lasts, over the page's colour once it has gone,
+ * so the formula still passes under it. Scrolled to the end, the number is
+ * back in its own place after the formula.
  */
 .prose .equation:target .katex-display > .katex > .katex-html > .katex-tag {
-  background: linear-gradient(to right, transparent, var(--mark) 1em);
+  background:
+    linear-gradient(to right, transparent, var(--arrive-tint) 1em),
+    linear-gradient(to right, transparent, var(--bg) 1em);
   position: sticky;
   right: 0;
 }
@@ -2574,11 +2578,7 @@
   position: absolute;
 }
 
-.prose .code-callouts > li:target {
-  background: var(--mark);
-  border-radius: 4px;
-  box-shadow: 0 0 0 0.3rem var(--mark);
-}
+/* A callout jumped to is tinted for a moment: `[data-arrived]` in global.css. */
 
 /* The file a listing was read from, beside its language, linked. */
 .code-block__source {

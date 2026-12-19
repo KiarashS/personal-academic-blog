@@ -6,6 +6,7 @@ import {
   useMemo,
   useSyncExternalStore,
 } from 'react';
+import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 
 /** What the reader picked. `system` follows the operating system. */
@@ -80,6 +81,38 @@ function writeChoice(next: ThemeChoice): void {
   for (const listener of [...listeners]) listener();
 }
 
+/** `system` leaves the attribute off, which lets the stylesheet's prefers-color-scheme rules apply. */
+function applyChoice(next: ThemeChoice): void {
+  if (next === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = next;
+}
+
+/**
+ * A change of theme the reader made, cross-faded over 0.2s instead of every
+ * colour on the screen flipping in one frame. The View Transitions API takes
+ * a picture of the page, applies the change, and fades the picture out over
+ * the new one (`[data-theme-fade]` in global.css sets the length). Inside its
+ * callback the page has to be in its new state already, so the attribute is
+ * set there and React's render of the toggle is flushed with it. Where the API
+ * is missing, or the reader asks for less motion, the change is instant, as
+ * before; and a change from another tab or from the operating system is not a
+ * click on this page, so it is not faded either.
+ */
+function changeTo(next: ThemeChoice): void {
+  const root = document.documentElement;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || typeof document.startViewTransition !== 'function') {
+    writeChoice(next);
+    return;
+  }
+  root.dataset.themeFade = '';
+  const transition = document.startViewTransition(() => {
+    applyChoice(next);
+    flushSync(() => writeChoice(next));
+  });
+  void transition.finished.finally(() => delete root.dataset.themeFade);
+}
+
 function subscribeSystem(onChange: () => void): () => void {
   const media = window.matchMedia(DARK_QUERY);
   media.addEventListener('change', onChange);
@@ -103,13 +136,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     // `system` leaves the attribute off entirely, which is what lets the
     // stylesheet's prefers-color-scheme rules apply — to the page and to the
     // toggle's own icon.
-    if (choice === 'system') delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = choice;
+    applyChoice(choice);
   }, [choice]);
 
-  const setChoice = useCallback((next: ThemeChoice) => writeChoice(next), []);
+  const setChoice = useCallback((next: ThemeChoice) => changeTo(next), []);
   const cycle = useCallback(
-    () => writeChoice(ORDER[(ORDER.indexOf(getChoice()) + 1) % ORDER.length]),
+    () => changeTo(ORDER[(ORDER.indexOf(getChoice()) + 1) % ORDER.length]),
     [],
   );
 
