@@ -4,6 +4,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { installBackTransition } from './lib/card-transition';
+import { installPostBack } from './lib/post-transition';
 import { looksLikeMissingChunk, recoverFromMissingChunk } from './lib/recover';
 import { isPageName, PAGE_MODULES } from './lib/page-modules';
 import type { PageModule } from './lib/page-modules';
@@ -17,9 +18,10 @@ import './styles/fonts.css';
 import './styles/global.css';
 import './styles/prose.css';
 
-// Before the router is rendered, so this hears a Back before the router does;
-// see `lib/card-transition.ts`.
+// Before the router is rendered, so these hear a Back before the router does;
+// see `lib/card-transition.ts` and `lib/post-transition.ts`.
 installBackTransition();
+installPostBack();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root element');

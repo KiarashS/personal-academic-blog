@@ -14,8 +14,11 @@
  * before React Router's `Link` does; by preventing its default it stops the
  * `Link` navigating, and navigates itself inside the transition. Where the API
  * is missing, for a reader who asks for less motion, and for a middle or a
- * modified click, it does nothing and the link works as any link does. Back
- * is not animated.
+ * modified click, it does nothing and the link works as any link does.
+ *
+ * Back from that post plays it the other way: the heading shrinks back into
+ * the title it came from, at the place in the list the reader left
+ * (`installPostBack`).
  */
 import { routerPath, shouldRoute } from './internal-links';
 
@@ -61,6 +64,32 @@ function waitFor(find: () => HTMLElement | null, timeout: number): Promise<HTMLE
 
 const heading = () => document.querySelector<HTMLElement>('.post-header h1');
 
+/**
+ * The flight the last click made, for Back to reverse: the list's address,
+ * how far down it was scrolled, and which link it was (its `href`, and which
+ * of the links with that `href` — the Featured row and the list both have one).
+ */
+let pending: { from: string; href: string; index: number; title: string; scrollY: number } | null =
+  null;
+
+/** What `history.scrollRestoration` was before a flight held it. */
+let restoration: ScrollRestoration | null = null;
+
+function holdScroll(): void {
+  restoration ??= history.scrollRestoration;
+  history.scrollRestoration = 'manual';
+}
+
+function releaseScroll(): void {
+  if (restoration) history.scrollRestoration = restoration;
+  restoration = null;
+}
+
+const linksTo = (href: string) =>
+  [...document.querySelectorAll<HTMLAnchorElement>('a[data-post-link]')].filter(
+    (link) => link.getAttribute('href') === href,
+  );
+
 /** Listens for clicks on post links; returns its own cleanup. `go` is the router's navigate. */
 export function postTransitions(go: (to: string) => void): () => void {
   const onClick = (event: MouseEvent) => {
@@ -78,6 +107,19 @@ export function postTransitions(go: (to: string) => void): () => void {
     // `h1` and changes its words, so the old post's heading would match at
     // once, before the new post was drawn.
     const title = link.textContent?.trim() ?? '';
+    const href = link.getAttribute('href') ?? '';
+    pending = {
+      from: `${location.pathname}${location.search}`,
+      href,
+      index: linksTo(href).indexOf(link),
+      title,
+      scrollY: window.scrollY,
+    };
+    // The browser puts back the scroll position it saved for an address on
+    // Back, before the `popstate`, so the post would be shifted to the list's
+    // position before the first picture of the flight back. Switched off while
+    // a Back may play it, and on again after; see card-transition.ts.
+    holdScroll();
     name(from, true);
 
     const transition = document.startViewTransition(async () => {
@@ -98,4 +140,67 @@ export function postTransitions(go: (to: string) => void): () => void {
   };
   document.addEventListener('click', onClick, true);
   return () => document.removeEventListener('click', onClick, true);
+}
+
+/** The `popstate`s handed on to the router, which `installPostBack` must not catch again. */
+const replayed = new WeakSet<Event>();
+
+/**
+ * Back, from a post a title flew into, to the list it was clicked in: the
+ * heading flies back into that title, and the list is where the reader left
+ * it, scrolled as it was, not at the top.
+ *
+ * As for a selected-work card (card-transition.ts, which explains it in
+ * full): React Router answers a `popstate` at once, too soon for the first
+ * picture, so this listener hears it first, holds it back, starts the
+ * transition, and inside it hands the router the same `popstate` again.
+ * Registered on `window` before the router is rendered (`main.tsx`). It
+ * answers one Back only, to the address the title was clicked on, from the
+ * post it opened; any other `popstate` passes straight through.
+ */
+export function installPostBack(): void {
+  window.addEventListener(
+    'popstate',
+    (event) => {
+      if (replayed.has(event) || !pending) return;
+      const back = pending;
+      pending = null;
+      releaseScroll();
+      const shown = heading();
+      if (
+        !shown ||
+        shown.textContent?.trim() !== back.title ||
+        `${location.pathname}${location.search}` !== back.from
+      ) {
+        return;
+      }
+      if (!canTransition() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      event.stopImmediatePropagation();
+      name(shown, true);
+      let landed: HTMLElement | null = null;
+      const transition = document.startViewTransition(async () => {
+        name(shown, false);
+        const again = new PopStateEvent('popstate', { state: event.state as unknown });
+        replayed.add(again);
+        window.dispatchEvent(again);
+        const link = await waitFor(() => {
+          const links = linksTo(back.href);
+          return links[back.index] ?? links[0] ?? null;
+        }, 2500);
+        // After the page's own scrolling, which puts a new page at the top.
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+        window.scrollTo(0, back.scrollY);
+        landed = link && flyer(link as HTMLAnchorElement);
+        if (landed) name(landed, true);
+      });
+      void transition.finished.finally(() => {
+        name(shown, false);
+        if (landed) name(landed, false);
+      });
+    },
+    true,
+  );
 }
