@@ -1,4 +1,4 @@
-import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Fragment, Suspense, useEffect, useRef } from 'react';
 import { siteConfig } from '../site.config';
 import { useToday } from '../lib/today';
@@ -21,6 +21,7 @@ import { NavGroup } from './NavGroup';
 import { PageMeta } from './PageMeta';
 import { tooltips } from '../lib/tooltips';
 import { arrivalFor, markArrival, watchArrivals } from '../lib/arrival';
+import { postTransitions } from '../lib/post-transition';
 import { RouteBoundary } from './RouteBoundary';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -130,6 +131,10 @@ export function Layout() {
   useEffect(() => tooltips(), []);
   // Arrivals the router does not see: a second click on the same fragment.
   useEffect(() => watchArrivals(), []);
+  // A post's title in a list turning into the post's heading
+  // (src/lib/post-transition.ts).
+  const navigate = useNavigate();
+  useEffect(() => postTransitions((to) => void navigate(to)), [navigate]);
   // Through `useToday`, like the openings: read straight off the clock, the
   // year in the prerendered footer disagreed with the browser's from 1 January
   // until the next deploy, and React redrew every page to settle it.

@@ -69,7 +69,7 @@ export function latestPostsMarkup(
           : '';
       return (
         `<span class="latest-posts__item" role="listitem">` +
-        `<a class="latest-posts__link" href="${withBase(postPath(post.slug))}">${escape(post.title)}</a>` +
+        `<a class="latest-posts__link" data-post-link href="${withBase(postPath(post.slug))}">${escape(post.title)}</a>` +
         `${date}${summary}</span>`
       );
     })

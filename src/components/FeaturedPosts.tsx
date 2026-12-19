@@ -33,7 +33,11 @@ export function FeaturedPosts({ posts }: { posts: Post[] }) {
         {posts.map((post) => (
           <li className="featured-row" key={post.slug}>
             <h3 className="featured-row__title">
-              <Link aria-describedby={`featured-tip-${post.slug}`} to={postPath(post.slug)}>
+              <Link
+                aria-describedby={`featured-tip-${post.slug}`}
+                data-post-link=""
+                to={postPath(post.slug)}
+              >
                 {post.title}
               </Link>
             </h3>

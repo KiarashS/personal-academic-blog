@@ -40,7 +40,9 @@ export function ArchivePage() {
             {list.map((post) => (
               <li key={post.slug}>
                 <time dateTime={isoDate(post.date)}>{dayAndMonth(post.date)}</time>
-                <Link to={postPath(post.slug)}>{post.title}</Link>
+                <Link data-post-link="" to={postPath(post.slug)}>
+                  {post.title}
+                </Link>
               </li>
             ))}
           </ul>

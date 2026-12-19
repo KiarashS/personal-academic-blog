@@ -22,7 +22,9 @@ export function RelatedPosts({
       <ul className="related__list">
         {posts.map((post) => (
           <li key={post.slug}>
-            <Link to={postPath(post.slug)}>{post.title}</Link>
+            <Link data-post-link="" to={postPath(post.slug)}>
+              {post.title}
+            </Link>
             <PostMeta post={post} showReadingTime={false} />
           </li>
         ))}

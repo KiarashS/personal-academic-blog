@@ -42,7 +42,9 @@ export function PostList({ posts, level = 2 }: { posts: Post[]; level?: 2 | 3 })
         <li key={post.slug}>
           <article>
             <Title className="post-card__title">
-              <Link to={postPath(post.slug)}>{post.title}</Link>
+              <Link data-post-link="" to={postPath(post.slug)}>
+                {post.title}
+              </Link>
               {post.featured && siteConfig.showFeatured ? <FeaturedPin /> : null}
             </Title>
             <PostMeta post={post} />

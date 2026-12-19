@@ -95,7 +95,9 @@ export function SearchPage() {
             <li key={post.slug}>
               <article>
                 <h2 className="post-card__title">
-                  <Link to={postPath(post.slug)}>{post.title}</Link>
+                  <Link data-post-link="" to={postPath(post.slug)}>
+                    {post.title}
+                  </Link>
                 </h2>
                 <PostMeta post={post} showReadingTime={false} />
                 {/* Drawn like the site's popovers: the words that matched, or

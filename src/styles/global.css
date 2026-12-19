@@ -5897,13 +5897,16 @@ a.work-card:focus-visible {
 }
 
 /*
- * A card becoming its entry on the Publications page (`lib/card-transition.ts`).
+ * A card becoming its entry on the Publications page (`lib/card-transition.ts`),
+ * and a post's title in a list becoming the post's heading
+ * (`lib/post-transition.ts`).
  * The teaser and the title fly from the card to the entry; the rest of the page
  * cross-fades, quicker, so the flight is what the eye follows. The curve is the
  * cards' own rise: quick off the mark, slow to settle.
  */
 ::view-transition-group(publication-teaser),
-::view-transition-group(publication-title) {
+::view-transition-group(publication-title),
+::view-transition-group(post-title) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
