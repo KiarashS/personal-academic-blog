@@ -82,6 +82,10 @@
   --link-rule: color-mix(in srgb, var(--light-accent) 55%, var(--light-rule-strong));
   --link: var(--light-text);
   --accent: var(--light-accent);
+
+  /* The front page's warm light (.banner::before): the butterfly's gold, since
+     the accent mixed into white comes out a pinkish grey, not warmth. */
+  --banner-light: rgb(245 190 70 / 11%);
   --code-bg: var(--light-code-bg);
   --surface: var(--light-surface);
   --mark: var(--light-mark);
@@ -112,6 +116,7 @@
     --link-rule: color-mix(in srgb, var(--dark-accent) 55%, var(--dark-rule-strong));
     --link: var(--dark-text);
     --accent: var(--dark-accent);
+    --banner-light: color-mix(in oklab, var(--dark-accent) 7%, transparent);
     --code-bg: var(--dark-code-bg);
     --surface: var(--dark-surface);
     --mark: var(--dark-mark);
@@ -145,6 +150,7 @@
   --link-rule: color-mix(in srgb, var(--dark-accent) 55%, var(--dark-rule-strong));
   --link: var(--dark-text);
   --accent: var(--dark-accent);
+  --banner-light: color-mix(in oklab, var(--dark-accent) 7%, transparent);
   --code-bg: var(--dark-code-bg);
   --surface: var(--dark-surface);
   --mark: var(--dark-mark);
@@ -3926,7 +3932,42 @@ h1 + .author-card {
   grid-template-columns: minmax(0, 1fr) auto;
   margin-block: auto;
   padding: 1rem 0;
+  position: relative;
+
+  /* Its own stacking context, so the light below sits behind the banner's
+     words and in front of the page, whatever the banner's fade is doing. */
+  isolation: isolate;
   width: 100%;
+}
+
+/*
+ * A soft warm light behind the name and the portrait, fading to the plain
+ * page well before the edges: gold on the light theme, a dim lamplight of the
+ * accent on the dark one (`--banner-light`). Only here; the blog and the posts
+ * keep the plain page. It is part of the banner, so it is centred on it at
+ * every width and fades in with it, and it sits under the banner's words, so
+ * it changes no text's colour: at its strongest it is 11% gold over the page.
+ *
+ * Far larger than the banner on purpose, so no edge of it can be seen; `.page`
+ * clips anything wider than the screen, which on a phone is most of it.
+ */
+.banner::before {
+  background: radial-gradient(closest-side, var(--banner-light), transparent);
+  content: '';
+  height: 868px;
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(1540px, 196vw);
+  z-index: -1;
+}
+
+@media print, (forced-colors: active) {
+  .banner::before {
+    display: none;
+  }
 }
 
 /* The words take the room they need and the portrait takes what is left, so a
