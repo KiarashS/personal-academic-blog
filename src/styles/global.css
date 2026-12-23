@@ -3958,7 +3958,12 @@ h1 + .author-card {
   left: 50%;
   pointer-events: none;
   position: absolute;
-  top: 50%;
+
+  /* Centred on the name and the portrait, not on the whole banner: with news
+     or selected work on the front page the banner grows to three times the
+     height, and its middle fell behind the cards. 7.5rem down is the middle of
+     the banner when it is the name, the lines and the portrait alone. */
+  top: min(50%, 7.5rem);
   transform: translate(-50%, -50%);
   width: min(1540px, 196vw);
   z-index: -1;
