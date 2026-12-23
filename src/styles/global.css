@@ -116,7 +116,7 @@
     --link-rule: color-mix(in srgb, var(--dark-accent) 55%, var(--dark-rule-strong));
     --link: var(--dark-text);
     --accent: var(--dark-accent);
-    --banner-light: color-mix(in oklab, var(--dark-accent) 7%, transparent);
+    --banner-light: color-mix(in oklab, var(--dark-accent) 5%, transparent);
     --code-bg: var(--dark-code-bg);
     --surface: var(--dark-surface);
     --mark: var(--dark-mark);
@@ -150,7 +150,7 @@
   --link-rule: color-mix(in srgb, var(--dark-accent) 55%, var(--dark-rule-strong));
   --link: var(--dark-text);
   --accent: var(--dark-accent);
-  --banner-light: color-mix(in oklab, var(--dark-accent) 7%, transparent);
+  --banner-light: color-mix(in oklab, var(--dark-accent) 5%, transparent);
   --code-bg: var(--dark-code-bg);
   --surface: var(--dark-surface);
   --mark: var(--dark-mark);
