@@ -744,7 +744,7 @@ export const siteConfig: SiteConfig = {
       title: 'Why a butterfly?',
       text:
         "My mother's name, Parvaneh, means butterfly in Persian. Everything good in me " +
-        'began with her, and on my darkest days she is still the light I look for. ' +
+        'began with her, and on my darkest days, she is still the light I look for. ' +
         // A non-breaking space, so the closing sentence never starts with
         // "This" stranded at the end of a line.
         'This\u00a0is her, resting on my name.',
