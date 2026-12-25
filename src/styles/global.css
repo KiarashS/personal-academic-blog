@@ -4654,16 +4654,10 @@ h1 + .author-card {
   border: 1px solid var(--rule-strong);
   border-radius: 10px;
   box-shadow: 0 10px 30px -12px rgb(0 0 0 / 35%);
-
-  /* The site's serif, unlike the other popovers: this is the one passage in
-     the owner's own voice, and everything else they say on the front page is
-     set in it. A little wider than they are, 21.25rem, so the larger type
-     keeps to five lines; never wider than the banner, so on a phone it wraps
-     instead. */
-  font-family: var(--serif);
+  font-family: var(--sans);
   hyphens: manual;
   left: 0;
-  max-width: min(21.25rem, 100%);
+  max-width: min(19rem, 100%);
   opacity: 0;
   padding: 0.8rem 0.95rem 0.85rem;
   pointer-events: none;
@@ -4711,19 +4705,19 @@ h1 + .author-card {
 
 /* In sentence case, as the config writes it, unlike the other popovers'
    small capitals: this one is a question asked in the owner's voice, not a
-   label. A step above the note's text, since the capitals' 0.78rem and their
-   tracking were sized for capitals. */
+   label. Set at the note's own size, a little heavier, since the capitals'
+   0.78rem and their tracking were sized for capitals. */
 .butterfly-note__title {
   color: var(--accent);
   display: block;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 600;
   margin-bottom: 0.25rem;
 }
 
 .butterfly-note__text {
   display: block;
-  font-size: 1rem;
+  font-size: 0.92rem;
   line-height: 1.5;
 }
 
