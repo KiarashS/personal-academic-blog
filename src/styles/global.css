@@ -4703,14 +4703,16 @@ h1 + .author-card {
   }
 }
 
+/* In sentence case, as the config writes it, unlike the other popovers'
+   small capitals: this one is a question asked in the owner's voice, not a
+   label. Set at the note's own size, a little heavier, since the capitals'
+   0.78rem and their tracking were sized for capitals. */
 .butterfly-note__title {
   color: var(--accent);
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  margin-bottom: 0.3rem;
-  text-transform: uppercase;
+  margin-bottom: 0.25rem;
 }
 
 .butterfly-note__text {
