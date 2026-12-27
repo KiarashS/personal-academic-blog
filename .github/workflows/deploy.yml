@@ -43,6 +43,14 @@ jobs:
       - run: npm ci
       # Diagrams are rendered to SVG at build time, which needs a browser.
       - run: npx playwright install --with-deps chromium
+      # The packages Typst pictures import, so a build needs Typst's registry
+      # only for one it has not fetched before. A version never changes, so an
+      # old copy is as good as a new one.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/typst
+          key: typst-${{ hashFiles('src/content/**/*.md') }}
+          restore-keys: typst-
       - run: npm run lint
       - run: npm test
       # One date for the whole build: the Markdown plugin, and the two Vite
