@@ -3,7 +3,8 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
-import { rehypeTikz, renderTikz, textToPaths, themeColours, tikzHash } from '../../plugins/tikz';
+import { themeColours } from '../../plugins/drawings';
+import { rehypeTikz, renderTikz, textToPaths, tikzHash } from '../../plugins/tikz';
 
 describe('themeColours', () => {
   it('makes black the text colour and white the background, and keeps the rest', () => {

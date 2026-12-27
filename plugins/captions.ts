@@ -38,6 +38,7 @@ function kindOf(node: Element): Kind | undefined {
     classes.includes('mermaid-figure') ||
     classes.includes('chart') ||
     classes.includes('tikz') ||
+    classes.includes('typst') ||
     classes.includes('mermaid-pending')
   ) {
     return 'figure';

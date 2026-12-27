@@ -33,8 +33,8 @@ npm run cards      # re-render social images only
 ```
 
 `npm run build` runs six stages: `diagrams` (Mermaid diagrams and Vega-Lite
-charts to SVG), `vite build` (client bundle, during which TikZ pictures and
-algorithms are set), `vite build --ssr` (server bundle), `render-cards`
+charts to SVG), `vite build` (client bundle, during which TikZ and Typst
+pictures and algorithms are set), `vite build --ssr` (server bundle), `render-cards`
 (social images), `render-avatar` (the front page's portrait at 416px), and
 `prerender` (one HTML file per route, plus feeds, sitemap and robots.txt).
 
@@ -1044,6 +1044,40 @@ TeX takes about two seconds a picture, so each one is kept in
 `.cache/tikz.json` against a hash of its source and drawn once. A picture
 that does not compile is shown in the post as its source, under a note saying
 so, and the build warns with TeX's message.
+
+### Typst
+
+A fence tagged `typst` is drawn at build time by Typst itself, which comes as an
+npm package, so there is nothing to install:
+
+````markdown
+```typst
+// alt: A square of maps between A, B, C and D
+#import "@preview/fletcher:0.5.8": diagram, edge
+#diagram($
+  A edge(f, ->) edge("d", g, ->) & B edge("d", h, ->) \
+  C edge(k, ->) & D
+$)
+```
+````
+
+The source is taken as written, so a figure from a paper can be pasted in. The
+page is the size of the picture and the text is 10pt New Computer Modern, the
+letters TikZ and KaTeX use; a `#set` of your own overrides either. A first line
+of `// alt: ...`, the caption, the colours in the two themes, the size, the
+cache (`.cache/typst.json`) and what happens to a picture that does not compile
+are all as for TikZ. To show Typst code rather than draw it, tag the fence
+`typ`.
+
+- Packages come from Typst's registry, at the version the `#import` names, the
+  first time a machine draws a picture that uses one. If GitHub's build cannot
+  fetch one after three tries it stops, and the site stays as it was.
+- The fonts to use are the four that come with Typst: New Computer Modern, its
+  Math companion, Libertinus Serif and DejaVu Sans Mono. A font installed on
+  your computer works there and not on GitHub, where the build warns that it is
+  unknown and draws the picture in another.
+- A picture cannot read files, so `#image`, `#csv` and `#read` fail. Write the
+  data in the fence.
 
 ### Algorithms
 
@@ -3859,9 +3893,9 @@ the search route and the search index are separate chunks, fetched when needed.
 
 ## Notes
 
-The libraries that set TikZ pictures and algorithms run only at build time and
-none of their code reaches the page: node-tikzjax (LPPL 1.3c) and pseudocode.js
-(MIT). The outlines in a TikZ picture come from the BaKoMa Computer Modern
+The libraries that set TikZ and Typst pictures and algorithms run only at build
+time and none of their code reaches the page: node-tikzjax (LPPL 1.3c), Typst
+and typst-ts-node-compiler (Apache-2.0), and pseudocode.js (MIT). The outlines in a TikZ picture come from the BaKoMa Computer Modern
 fonts that ship with node-tikzjax, whose licence allows embedding them in SVG
 without notice. Vega, Vega-Lite and vega-embed, which the page loads for a
 live chart, are BSD-3-Clause.

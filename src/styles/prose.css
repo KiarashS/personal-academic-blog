@@ -1532,27 +1532,27 @@
   display: block;
 }
 
-/* TikZ --------------------------------------------------------------------- */
+/* TikZ and Typst ----------------------------------------------------------- */
 
 /*
- * TikZ pictures (plugins/tikz.ts): drawn at build time with every character
+ * TikZ and Typst pictures (plugins/tikz.ts, typst.ts): drawn at build time with every character
  * already a path, in `currentColor`, so the one drawing takes the page's ink in
- * either theme. Shown a little larger than TeX's size and never wider than the
+ * either theme. Shown a little larger than their own size and never wider than the
  * column.
  */
-.prose .tikz {
+.prose :is(.tikz, .typst) {
   color: var(--text);
   margin: 1.75rem auto;
   text-align: center;
 }
 
-.prose .tikz svg {
+.prose :is(.tikz, .typst) svg {
   display: inline-block;
   height: auto;
   max-width: 100%;
 }
 
-.prose .tikz-error {
+.prose :is(.tikz-error, .typst-error) {
   border: 1px solid var(--alert-caution);
   border-radius: 4px;
   font-family: var(--sans);

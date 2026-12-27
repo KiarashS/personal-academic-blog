@@ -62,7 +62,9 @@ import { headingMathsBack, headingMathsOut, richHeadings } from './heading-maths
 import { rehypeAlgorithms } from './algorithms';
 import { rehypeSidenotes } from './sidenotes';
 import { loadChartCache, rehypeCharts, type ChartCache } from './charts';
-import { loadTikzCache, rehypeTikz, saveTikzCache, type TikzCache } from './tikz';
+import { loadDrawings, saveDrawings, type DrawingCache } from './drawings';
+import { rehypeTikz } from './tikz';
+import { rehypeTypst } from './typst';
 import { rehypeReservedIds } from './reserved-ids';
 import { emojify, remarkEmoji } from './emoji';
 import { mathMacros } from './math-macros';
@@ -193,7 +195,9 @@ export function markdown(options: MarkdownPluginOptions = {}): Plugin {
   let chartCache: ChartCache = {};
   let missingCharts = 0;
   const tikzCachePath = resolve(root, '.cache/tikz.json');
-  let tikzCache: TikzCache = {};
+  let tikzCache: DrawingCache = {};
+  const typstCachePath = resolve(root, '.cache/typst.json');
+  let typstCache: DrawingCache = {};
   // Every post's path and the title it is shown with, for links that write
   // their own text; and the paths of posts the build will not publish.
   const postTitles = new Map<string, string>();
@@ -329,7 +333,12 @@ export function markdown(options: MarkdownPluginOptions = {}): Plugin {
       })
       .use(rehypeTikz, {
         cache: tikzCache,
-        onRendered: () => saveTikzCache(tikzCachePath, tikzCache),
+        onRendered: () => saveDrawings(tikzCachePath, tikzCache),
+        onWarn: (message: string) => referenceWarnings.add(`${relative(root, file)}: ${message}`),
+      })
+      .use(rehypeTypst, {
+        cache: typstCache,
+        onRendered: () => saveDrawings(typstCachePath, typstCache),
         onWarn: (message: string) => referenceWarnings.add(`${relative(root, file)}: ${message}`),
       })
       .use(rehypeCharts, {
@@ -441,7 +450,8 @@ export function markdown(options: MarkdownPluginOptions = {}): Plugin {
       remoteLock = loadLock(remoteLockPath);
       cache = loadDiagramCache(cachePath);
       chartCache = loadChartCache(chartCachePath);
-      tikzCache = loadTikzCache(tikzCachePath);
+      tikzCache = loadDrawings(tikzCachePath);
+      typstCache = loadDrawings(typstCachePath);
       missingCharts = 0;
       compiled.clear();
       missingDiagrams.clear();

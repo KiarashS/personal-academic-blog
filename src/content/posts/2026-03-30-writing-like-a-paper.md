@@ -4,7 +4,7 @@ date: 2026-03-30
 authors: [you]
 category: Tutorials
 tags: [guide, writing]
-summary: Theorems and proofs, references that number themselves, sidenotes, algorithms, TikZ, charts, chemistry, and code that shows what changed.
+summary: Theorems and proofs, references that number themselves, sidenotes, algorithms, TikZ, Typst, charts, chemistry, and code that shows what changed.
 ---
 
 A paper has habits a blog usually drops: numbered statements, references that
@@ -118,6 +118,22 @@ page's ink and white its background, so the picture follows the theme.
 ```
 
 Caption: A loss falling exponentially towards its floor $b$. {#fig-decay}
+
+## Pictures in Typst
+
+The same in Typst, with its packages: this one is drawn with fletcher. A figure
+from a paper written in Typst can be pasted in as it is.
+
+```typst
+// alt: A square of maps: f from A to B, g from A to C, h from B to D and k from C to D
+#import "@preview/fletcher:0.5.8": diagram, edge
+#diagram(spacing: 3.2em, $
+  A edge(f, ->) edge("d", g, ->) & B edge("d", h, ->) \
+  C edge(k, ->) & D
+$)
+```
+
+Caption: A square that commutes when $h \circ f = k \circ g$. {#fig-square}
 
 ## Charts
 

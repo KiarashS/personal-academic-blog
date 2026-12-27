@@ -1,11 +1,8 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import type { Element, ElementContent, Root } from 'hast';
-import { toString } from 'hast-util-to-string';
 import { optimize } from 'svgo';
-import { uniqueIds } from '../src/lib/svg-ids';
+import { rehypeDrawings, themeColours, type DrawingOptions } from './drawings';
 
 /**
  * TikZ, drawn at build time without a TeX installation:
@@ -34,7 +31,8 @@ import { uniqueIds } from '../src/lib/svg-ids';
  * one drawing serves both themes. Any other colour the author chose is kept.
  *
  * TeX is slow, about two seconds a picture, so each one is kept in
- * .cache/tikz.json against a hash of its source and drawn once.
+ * .cache/tikz.json against a hash of its source and drawn once. The fence
+ * itself, the colours and the cache are drawings.ts, which Typst shares.
  */
 
 const require = createRequire(import.meta.url);
@@ -114,13 +112,6 @@ export function textToPaths(svg: string): string {
   });
 }
 
-/** Black becomes the text colour and white the background; the rest is the author's. */
-export function themeColours(svg: string): string {
-  return svg
-    .replace(/\b(fill|stroke)="(?:#000|#000000|black)"/gi, '$1="currentColor"')
-    .replace(/\b(fill|stroke)="(?:#fff|#ffffff|white)"/gi, 'style="$1:var(--bg)"');
-}
-
 /** TeX's points as CSS pixels, scaled up a little, with the viewBox kept for scaling down. */
 function sized(svg: string): string {
   return svg.replace(/<svg\b([^>]*)>/, (whole, attrs: string) => {
@@ -182,105 +173,14 @@ export async function renderTikz(source: string): Promise<string> {
   }).data;
 }
 
-export interface TikzCache {
-  [hash: string]: string;
-}
-
-export function loadTikzCache(path: string): TikzCache {
-  if (!existsSync(path)) return {};
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')) as TikzCache;
-  } catch {
-    return {};
-  }
-}
-
-export function saveTikzCache(path: string, cache: TikzCache): void {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
-}
-
-const raw = (value: string): ElementContent =>
-  ({ type: 'raw', value }) as unknown as ElementContent;
-
-export interface TikzOptions {
-  cache: TikzCache;
-  /** Called after a picture is drawn, so the cache can be written. */
-  onRendered?: () => void;
-  onWarn?: (message: string) => void;
-}
-
-export function rehypeTikz(options: TikzOptions) {
-  return async (tree: Root) => {
-    const found: { parent: Root | Element; index: number; source: string }[] = [];
-    const walk = (parent: Root | Element) => {
-      parent.children.forEach((node, index) => {
-        if (node.type !== 'element') return;
-        if (node.tagName !== 'pre') {
-          walk(node);
-          return;
-        }
-        const code = node.children.find(
-          (child): child is Element => child.type === 'element' && child.tagName === 'code',
-        );
-        const classes = code?.properties?.className;
-        if (code && Array.isArray(classes) && classes.map(String).includes('language-tikz')) {
-          found.push({ parent, index, source: toString(code) });
-        }
-      });
-    };
-    walk(tree);
-    if (found.length === 0) return;
-
-    const seen = new Set<string>();
-    for (const { parent, index, source } of found) {
-      const key = tikzHash(source);
-      let svg = options.cache[key];
-      let error: string | undefined;
-      if (!svg) {
-        try {
-          svg = await renderTikz(source);
-          options.cache[key] = svg;
-          options.onRendered?.();
-        } catch (cause) {
-          error = cause instanceof Error ? cause.message : String(cause);
-        }
-      }
-
-      const children = parent.children as ElementContent[];
-      if (error !== undefined || !svg) {
-        options.onWarn?.(`a TikZ picture could not be drawn: ${error ?? 'no output'}`);
-        children[index] = {
-          type: 'element',
-          tagName: 'div',
-          properties: { className: ['tikz-error'] },
-          children: [
-            {
-              type: 'element',
-              tagName: 'strong',
-              properties: {},
-              children: [{ type: 'text', value: 'TikZ picture could not be drawn.' }],
-            },
-            {
-              type: 'element',
-              tagName: 'pre',
-              properties: {},
-              children: [{ type: 'text', value: source }],
-            },
-          ],
-        };
-        continue;
-      }
-
-      const alt = /^%\s*alt:\s*(.+)$/m.exec(source)?.[1]?.trim();
-      children[index] = {
-        type: 'element',
-        tagName: 'div',
-        properties: { className: ['tikz'], role: 'img', ariaLabel: alt ?? 'Diagram' },
-        children: [
-          raw(uniqueIds(svg.replace('<svg', '<svg aria-hidden="true" focusable="false"'), seen)),
-        ],
-      };
-    }
-  };
-}
+export const rehypeTikz = (options: DrawingOptions) =>
+  rehypeDrawings(
+    {
+      language: 'tikz',
+      label: 'TikZ',
+      alt: /^%\s*alt:\s*(.+)$/m,
+      hash: tikzHash,
+      render: renderTikz,
+    },
+    options,
+  );

@@ -29,7 +29,16 @@ const SKIP_TAGS = new Set([
 ]);
 
 /** Classes of rendered maths and of blocks the build drew. */
-const SKIP_CLASSES = ['katex', 'katex-display', 'math', 'mermaid', 'tikz', 'chart', 'algorithm'];
+const SKIP_CLASSES = [
+  'katex',
+  'katex-display',
+  'math',
+  'mermaid',
+  'tikz',
+  'typst',
+  'chart',
+  'algorithm',
+];
 
 /** Before one of these, a quote opens. */
 const OPENS_AFTER = /[\s([{—–‘“/]/;
