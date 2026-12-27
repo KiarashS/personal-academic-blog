@@ -11,6 +11,7 @@ import remarkRehype from 'remark-rehype';
 import rehypeRaw from 'rehype-raw';
 import rehypeSlug from 'rehype-slug';
 import rehypeHighlight from 'rehype-highlight';
+import { common } from 'lowlight';
 import rehypeKatex from 'rehype-katex';
 // Chemistry, `\ce{H2O}` and `\pu{123 kJ/mol}`: registers its macros with the
 // same KaTeX that rehype-katex renders with, so maths and notebooks both have it.
@@ -65,6 +66,7 @@ import { loadChartCache, rehypeCharts, type ChartCache } from './charts';
 import { loadDrawings, saveDrawings, type DrawingCache } from './drawings';
 import { rehypeTikz } from './tikz';
 import { rehypeTypst } from './typst';
+import { typst } from './typst-highlight';
 import { rehypeReservedIds } from './reserved-ids';
 import { emojify, remarkEmoji } from './emoji';
 import { mathMacros } from './math-macros';
@@ -338,6 +340,8 @@ export function markdown(options: MarkdownPluginOptions = {}): Plugin {
       })
       .use(rehypeTypst, {
         cache: typstCache,
+        publicDir: resolve(root, 'public'),
+        fontDir: resolve(root, 'src/content/typst-fonts'),
         onRendered: () => saveDrawings(typstCachePath, typstCache),
         onWarn: (message: string) => referenceWarnings.add(`${relative(root, file)}: ${message}`),
       })
@@ -355,7 +359,11 @@ export function markdown(options: MarkdownPluginOptions = {}): Plugin {
         cache,
         onMissing: (source) => missingDiagrams.add(source),
       })
-      .use(rehypeHighlight, { detect: false, ignoreMissing: true })
+      .use(rehypeHighlight, {
+        detect: false,
+        ignoreMissing: true,
+        languages: { ...common, typst },
+      })
       // Inline code only: a span that holds a colour and nothing else gets a
       // swatch of it.
       .use(rehypeColorSwatches)

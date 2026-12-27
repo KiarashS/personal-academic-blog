@@ -75,6 +75,7 @@ const LANGUAGE_NAMES: Record<string, string> = {
   ts: 'TypeScript',
   tsx: 'TSX',
   txt: 'Plain text',
+  typ: 'Typst',
   typescript: 'TypeScript',
   vim: 'Vim script',
   xml: 'XML',

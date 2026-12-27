@@ -135,6 +135,39 @@ $)
 
 Caption: A square that commutes when $h \circ f = k \circ g$. {#fig-square}
 
+A fence tagged `typst` is drawn. Tagged `typ`, the same source is shown:
+
+```typ
+// alt: A square of maps: f from A to B, g from A to C, h from B to D and k from C to D
+#import "@preview/fletcher:0.5.8": diagram, edge
+#diagram(spacing: 3.2em, $
+  A edge(f, ->) edge("d", g, ->) & B edge("d", h, ->) \
+  C edge(k, ->) & D
+$)
+```
+
+A picture can read a file from `public/`, by its address on the site. These
+bars are drawn from the data of the chart in the next section, with no package:
+
+```typst
+// alt: Two bars, the loss at step 2000: 0.902 with a constant learning rate and 0.682 with warm-up
+#let rows = csv("/posts/writing-like-a-paper/loss.csv", row-type: dictionary)
+#let last = rows.filter(row => row.step == rows.last().step)
+#grid(
+  columns: 3,
+  align: (right + horizon, left + horizon, left + horizon),
+  column-gutter: 6pt,
+  row-gutter: 6pt,
+  ..last.map(row => (
+    row.schedule,
+    rect(width: float(row.loss) * 160pt, height: 12pt, fill: luma(55%)),
+    row.loss,
+  )).flatten(),
+)
+```
+
+Caption: The loss at the last step, read from a CSV file. {#fig-last}
+
 ## Charts
 
 A Vega-Lite spec in a fence. The page arrives with the chart drawn; pointing at

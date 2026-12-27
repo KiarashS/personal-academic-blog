@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import type { NodeCompiler, NodeError } from '@myriaddreamin/typst-ts-node-compiler';
 import { optimize } from 'svgo';
 import { FatalDrawingError, rehypeDrawings, themeColours, type DrawingOptions } from './drawings';
@@ -29,9 +30,15 @@ import { FatalDrawingError, rehypeDrawings, themeColours, type DrawingOptions } 
  * build: the picture is not wrong, and publishing its source in its place
  * would be.
  *
- * A fence is given an empty folder as its project, so `#read`, `#image` and
- * `#csv` find nothing: the cache is keyed by the source alone, and would not
- * notice a file it read changing.
+ * A picture may read files under `public/`, by the path the page would use:
+ * `csv("/posts/a-post/loss.csv")`. The project folder Typst is given is empty,
+ * and only files named by a string in the source are put in it. So the hash
+ * can cover exactly what the picture was drawn from, and a file reached some
+ * other way is an error, not a picture that goes stale.
+ *
+ * Fonts beyond Typst's own four are read from `src/content/typst-fonts/`.
+ * Typst also finds those installed on the computer, which the machine that
+ * publishes the site does not have, so using one is a warning.
  */
 
 const WORKSPACE = resolve('.cache/typst');
@@ -50,17 +57,102 @@ const PROCESSING = 1;
 
 const ATTEMPTS = 3;
 
-export const typstHash = (source: string): string =>
-  createHash('sha256').update(`typst\n${PROCESSING}\n${source.trim()}`).digest('hex').slice(0, 16);
-
-/** Loaded when a post first needs it: a build with no Typst in it needs no native module. */
-async function createCompiler(): Promise<NodeCompiler> {
-  const { NodeCompiler: Compiler } = await import('@myriaddreamin/typst-ts-node-compiler');
-  mkdirSync(WORKSPACE, { recursive: true });
-  return Compiler.create({ workspace: WORKSPACE });
+/** The folders a picture may draw on, besides its own source. */
+export interface TypstSources {
+  /** Files it may read. */
+  publicDir?: string;
+  /** Fonts it may use. */
+  fontDir?: string;
 }
 
-let shared: Promise<NodeCompiler> | undefined;
+/** The families that come with Typst, as it compares them: in lower case. */
+const BUILT_IN = [
+  'new computer modern',
+  'new computer modern math',
+  'libertinus serif',
+  'dejavu sans mono',
+];
+
+const isFile = (path: string): boolean => existsSync(path) && statSync(path).isFile();
+
+/**
+ * The files under `publicDir` that strings in the source name, and those that
+ * a `.typ` file among them names in turn, by the path Typst will ask for.
+ */
+export function filesRead(source: string, publicDir?: string): Map<string, Buffer> {
+  const files = new Map<string, Buffer>();
+  if (!publicDir) return files;
+  const scan = (text: string, from: string) => {
+    for (const [, name] of text.matchAll(/"([^"\n]+)"/g)) {
+      const file = name.startsWith('/') ? join(publicDir, name) : resolve(from, name);
+      const path = relative(publicDir, file);
+      if (files.has(path) || !file.startsWith(publicDir + sep) || !isFile(file)) continue;
+      const bytes = readFileSync(file);
+      files.set(path, bytes);
+      if (file.endsWith('.typ')) scan(bytes.toString('utf8'), dirname(file));
+    }
+  };
+  scan(source, publicDir);
+  return files;
+}
+
+const fontFiles = (fontDir?: string): string[] =>
+  fontDir && existsSync(fontDir)
+    ? readdirSync(fontDir)
+        .filter((name) => /\.(?:ttf|otf)$/i.test(name))
+        .sort()
+        .map((name) => join(fontDir, name))
+    : [];
+
+const opentype = createRequire(import.meta.url)('opentype.js') as {
+  loadSync(path: string): { names: Record<string, Record<string, string> | undefined> };
+};
+
+/** The families the source asks for that only the computer it was drawn on may have. */
+export function strayFonts(source: string, fontDir?: string): string[] {
+  const asked = [...source.matchAll(/\bfont:\s*("[^"]*"|\([^)]*\))/g)].flatMap(([, value]) =>
+    [...value.replace(/covers:\s*"[^"]*"/g, '').matchAll(/"([^"]+)"/g)].map(([, family]) => family),
+  );
+  if (asked.length === 0) return [];
+  const known = new Set(BUILT_IN);
+  for (const file of fontFiles(fontDir)) {
+    const { fontFamily, preferredFamily } = opentype.loadSync(file).names;
+    for (const names of [fontFamily, preferredFamily]) {
+      for (const family of Object.values(names ?? {})) known.add(family.toLowerCase());
+    }
+  }
+  return [...new Set(asked)].filter((family) => !known.has(family.toLowerCase()));
+}
+
+export function typstHash(source: string, { publicDir, fontDir }: TypstSources = {}): string {
+  const hash = createHash('sha256').update(`typst\n${PROCESSING}\n${source.trim()}`);
+  for (const [path, bytes] of filesRead(source, publicDir))
+    hash.update(`\n${path}\n`).update(bytes);
+  for (const file of fontFiles(fontDir)) hash.update(readFileSync(file));
+  return hash.digest('hex').slice(0, 16);
+}
+
+/** Loaded when a post first needs it: a build with no Typst in it needs no native module. */
+async function createCompiler(fontDir?: string): Promise<NodeCompiler> {
+  const { NodeCompiler: Compiler } = await import('@myriaddreamin/typst-ts-node-compiler');
+  mkdirSync(WORKSPACE, { recursive: true });
+  return Compiler.create({
+    workspace: WORKSPACE,
+    fontArgs: fontDir && existsSync(fontDir) ? [{ fontPaths: [fontDir] }] : [],
+  });
+}
+
+/** One for each folder of fonts, which in a build is one. */
+const compilers = new Map<string | undefined, Promise<NodeCompiler>>();
+
+function compilerFor(fontDir?: string): Promise<NodeCompiler> {
+  let compiler = compilers.get(fontDir);
+  if (!compiler) {
+    compiler = createCompiler(fontDir);
+    compilers.set(fontDir, compiler);
+  }
+  return compiler;
+}
 
 const messages = (compiler: NodeCompiler, error: NodeError | null): string[] =>
   error
@@ -97,20 +189,38 @@ function prefixIds(svg: string, prefix: string): string {
 
 export async function renderTypst(
   source: string,
+  sources: TypstSources = {},
   warn: (message: string) => void = () => {},
 ): Promise<string> {
-  let compiler = await (shared ??= createCompiler());
+  const { publicDir, fontDir } = sources;
+  const files = filesRead(source, publicDir);
+  let compiler = await compilerFor(fontDir);
   let svg: string | undefined;
 
   for (let attempt = 1; svg === undefined; attempt += 1) {
+    // Shared, so emptied of the last picture's files; nothing is awaited from
+    // here to the drawing, so no other picture's can get in.
+    compiler.resetShadow();
+    for (const [path, bytes] of files) compiler.mapShadow(join(WORKSPACE, path), bytes);
+
     const result = compiler.compile({ mainFileContent: `${SETUP}${source}` });
     const document = result.result;
     if (document) {
-      messages(compiler, result.takeWarnings()).forEach(warn);
+      const said = messages(compiler, result.takeWarnings());
+      said.forEach(warn);
+      for (const family of strayFonts(source, fontDir)) {
+        if (said.some((message) => message.endsWith(`: ${family.toLowerCase()}`))) continue;
+        warn(
+          `"${family}" is a font on this computer, not one of Typst's or in ` +
+            'src/content/typst-fonts, so the published picture may be drawn in another',
+        );
+      }
       svg = compiler.plainSvg(document);
       break;
     }
-    const message = messages(compiler, result.takeError()).join('; ') || 'Typst gave no reason';
+    const message =
+      messages(compiler, result.takeError()).join('; ').replaceAll(WORKSPACE, 'public') ||
+      'Typst gave no reason';
     if (!isDownloadFailure(message)) throw new Error(message);
     if (attempt === ATTEMPTS) {
       if (process.env.CI) throw new FatalDrawingError(`a Typst picture: ${message}`);
@@ -118,7 +228,8 @@ export async function renderTypst(
     }
     await new Promise((next) => setTimeout(next, attempt * 1000));
     // A compiler remembers a package it failed to fetch.
-    compiler = await (shared = createCompiler());
+    compilers.delete(fontDir);
+    compiler = await compilerFor(fontDir);
   }
 
   const { data } = optimize(sized(themeColours(svg.replace(/\sclass="[^"]*"/g, ''))), {
@@ -131,17 +242,17 @@ export async function renderTypst(
       'removeXlink',
     ],
   });
-  return prefixIds(data, `typ-${typstHash(source)}`);
+  return prefixIds(data, `typ-${typstHash(source, sources)}`);
 }
 
-export const rehypeTypst = (options: DrawingOptions) =>
+export const rehypeTypst = (options: DrawingOptions & TypstSources) =>
   rehypeDrawings(
     {
       language: 'typst',
       label: 'Typst',
       alt: /^\/\/\s*alt:\s*(.+)$/m,
-      hash: typstHash,
-      render: renderTypst,
+      hash: (source) => typstHash(source, options),
+      render: (source, warn) => renderTypst(source, options, warn),
     },
     options,
   );

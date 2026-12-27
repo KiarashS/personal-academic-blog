@@ -73,6 +73,7 @@ export interface Drawer {
   label: string;
   /** The line that gives the alt text. */
   alt: RegExp;
+  /** The cache's key: the source, and whatever else the picture is drawn from. */
   hash: (source: string) => string;
   /** `warn` is for what the typesetter says about a picture it did draw. */
   render: (source: string, warn: (message: string) => void) => Promise<string>;

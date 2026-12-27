@@ -1067,17 +1067,21 @@ letters TikZ and KaTeX use; a `#set` of your own overrides either. A first line
 of `// alt: ...`, the caption, the colours in the two themes, the size, the
 cache (`.cache/typst.json`) and what happens to a picture that does not compile
 are all as for TikZ. To show Typst code rather than draw it, tag the fence
-`typ`.
+`typ`; `plugins/typst-highlight.ts` colours it.
 
+- Files: a picture reads from `public/` by the address the file has on the
+  site, `csv("/posts/a-post/loss.csv")`, and the same for `image`, `json`,
+  `read` and an `#import` of a `.typ` file. The path has to be written out as
+  one string, since that is how the build knows which files a picture depends
+  on and draws it again when one changes.
+- Fonts: New Computer Modern, its Math companion, Libertinus Serif and DejaVu
+  Sans Mono come with Typst. Put the `.ttf` or `.otf` of any other in
+  `src/content/typst-fonts/`. One that is only installed on your computer works
+  there and not on GitHub, and the build warns.
 - Packages come from Typst's registry, at the version the `#import` names, the
-  first time a machine draws a picture that uses one. If GitHub's build cannot
-  fetch one after three tries it stops, and the site stays as it was.
-- The fonts to use are the four that come with Typst: New Computer Modern, its
-  Math companion, Libertinus Serif and DejaVu Sans Mono. A font installed on
-  your computer works there and not on GitHub, where the build warns that it is
-  unknown and draws the picture in another.
-- A picture cannot read files, so `#image`, `#csv` and `#read` fail. Write the
-  data in the fence.
+  first time a machine draws a picture that uses one. GitHub keeps the ones it
+  has fetched between builds. If it cannot fetch a new one after three tries
+  the build stops, and the site stays as it was.
 
 ### Algorithms
 

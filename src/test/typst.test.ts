@@ -1,10 +1,22 @@
+import { mkdirSync, mkdtempSync, copyFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import hljs from 'highlight.js/lib/core';
 import { describe, expect, it } from 'vitest';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 import { themeColours } from '../../plugins/drawings';
-import { isDownloadFailure, rehypeTypst, renderTypst, typstHash } from '../../plugins/typst';
+import {
+  isDownloadFailure,
+  rehypeTypst,
+  renderTypst,
+  strayFonts,
+  typstHash,
+} from '../../plugins/typst';
+import { typst } from '../../plugins/typst-highlight';
 
 /* No picture here imports a package: a test must not need the network. */
 
@@ -78,9 +90,50 @@ describe('rehypeTypst', () => {
     expect(warnings).toEqual(['a Typst picture: unknown font family: no such font']);
   });
 
-  it('cannot read files', async () => {
-    await expect(renderTypst('#read("/package.json")')).rejects.toThrow(/file not found/);
-    await expect(renderTypst('#read("../../package.json")')).rejects.toThrow(/access denied/);
+  it('reads the files its source names under public/, and nothing else', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'typst-'));
+    const publicDir = join(root, 'public');
+    mkdirSync(join(publicDir, 'posts/a'), { recursive: true });
+    writeFileSync(join(root, 'secret.txt'), 'no');
+    writeFileSync(join(publicDir, 'posts/a/data.csv'), 'a,1');
+    writeFileSync(join(publicDir, 'posts/a/lib.typ'), '#let rows = csv("data.csv")');
+
+    const direct = '#csv("/posts/a/data.csv").len()';
+    const through = '#import "/posts/a/lib.typ": rows\n#rows.len()';
+    await expect(renderTypst(direct, { publicDir })).resolves.toMatch(/^<svg/);
+    await expect(renderTypst(through, { publicDir })).resolves.toMatch(/^<svg/);
+    await expect(renderTypst('#read("/posts/a/no.csv")', { publicDir })).rejects.toThrow(
+      'file not found (searched at public/posts/a/no.csv)',
+    );
+    await expect(renderTypst('#read("../secret.txt")', { publicDir })).rejects.toThrow();
+    // A path the build cannot see is an error, not a picture that goes stale.
+    await expect(renderTypst('#read("/posts/a/" + "data.csv")', { publicDir })).rejects.toThrow(
+      /file not found/,
+    );
+
+    // A changed file is a different picture, even one read by another.
+    const before = [direct, through].map((source) => typstHash(source, { publicDir }));
+    writeFileSync(join(publicDir, 'posts/a/data.csv'), 'a,1\nb,2');
+    const after = [direct, through].map((source) => typstHash(source, { publicDir }));
+    expect(after[0]).not.toBe(before[0]);
+    expect(after[1]).not.toBe(before[1]);
+  });
+
+  it('uses the fonts in the folder it is given, and warns about any other', async () => {
+    const fontDir = mkdtempSync(join(tmpdir(), 'typst-fonts-'));
+    const tikzjax = dirname(createRequire(import.meta.url).resolve('node-tikzjax/package.json'));
+    copyFileSync(join(tikzjax, 'css/bakoma/ttf/cmtt10.ttf'), join(fontDir, 'cmtt10.ttf'));
+    const source = '#text(font: "cmtt10", fallback: false)[abc]';
+
+    const warnings: string[] = [];
+    const svg = await renderTypst(source, { fontDir }, (message) => warnings.push(message));
+    expect(warnings).toEqual([]);
+    expect(svg).toContain('<symbol');
+    expect(typstHash(source, { fontDir })).not.toBe(typstHash(source));
+
+    expect(strayFonts(source, fontDir)).toEqual([]);
+    expect(strayFonts(source)).toEqual(['cmtt10']);
+    expect(strayFonts('#set text(font: ("Libertinus Serif", "Arial"))')).toEqual(['Arial']);
   });
 
   it('tells a package that could not be fetched from one that is not there', () => {
@@ -90,5 +143,42 @@ describe('rehypeTypst', () => {
       ),
     ).toBe(true);
     expect(isDownloadFailure('package not found (searched for @preview/nope:9.9.9)')).toBe(false);
+  });
+});
+
+describe('typst for highlight.js', () => {
+  hljs.registerLanguage('typst', typst);
+  const tokens = (source: string) =>
+    [
+      ...hljs
+        .highlight(source, { language: 'typ' })
+        .value.matchAll(/<span class="hljs-(\w+)[^"]*">([^<]*)/g),
+    ].map(([, scope, text]) => `${scope}:${text}`);
+
+  it('colours code, and leaves ordinary names alone', () => {
+    expect(tokens('#let in-set = none // note')).toEqual([
+      'keyword:let',
+      'literal:none',
+      'comment:// note',
+    ]);
+    expect(tokens('#circle(radius: 1.5em, fill: red)')).toEqual(['title:circle', 'number:1.5em']);
+    expect(tokens('#cetz.canvas({\n  import cetz.draw: *\n})')).toEqual([
+      'title:canvas',
+      'keyword:import',
+    ]);
+  });
+
+  it('follows code into maths and markup, and back out', () => {
+    expect(tokens('#diagram($ A edge(f, ->) & B $) then let it be')).toEqual([
+      'title:diagram',
+      'title:edge',
+    ]);
+    expect(tokens('#if ok [*yes*] else [no]\n= Title')).toEqual([
+      'keyword:if',
+      'strong:*yes*',
+      'keyword:else',
+      'section:= Title',
+    ]);
+    expect(tokens('https://typst.app and a_b')).toEqual([]);
   });
 });
