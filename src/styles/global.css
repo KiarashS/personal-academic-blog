@@ -17,6 +17,16 @@
   --light-rule: #e2e2dc;
   --light-rule-strong: #c9c9c0;
   --light-accent: #7a3b2e;
+
+  /* The front page's light, from its middle outwards: a dawn, peach to pink to
+     a little violet. On white one faint colour reads as a stain and the accent
+     as a pinkish grey; several read as a sky. Written by scripts/draw-dawn.mjs. */
+  --light-dawn:
+    rgb(255 185 115 / 23%), rgb(253 182 122 / 22.8%), rgb(251 178 128 / 22%),
+    rgb(249 175 135 / 20.8%), rgb(246 173 142 / 19.3%), rgb(242 170 150 / 17.3%),
+    rgb(238 168 157 / 15.1%), rgb(234 166 165 / 12.8%), rgb(229 165 173 / 10.3%),
+    rgb(224 163 181 / 7.9%), rgb(218 162 189 / 5.6%), rgb(212 161 198 / 3.5%),
+    rgb(205 161 207 / 1.8%), rgb(198 160 216 / 0.6%), rgb(190 160 225 / 0%);
   --light-code-bg: #f6f6f3;
 
   --light-surface: #f6f6f3;
@@ -52,6 +62,14 @@
   --dark-rule: #2e2e26;
   --dark-rule-strong: #45453a;
   --dark-accent: #d99a80;
+
+  /* The same in embers, and strong, since a dark page hides a faint light. */
+  --dark-dawn:
+    rgb(245 165 95 / 17%), rgb(242 158 98 / 16.8%), rgb(238 152 102 / 16.3%),
+    rgb(234 146 107 / 15.4%), rgb(229 141 112 / 14.2%), rgb(224 136 118 / 12.8%),
+    rgb(218 131 125 / 11.2%), rgb(211 128 133 / 9.4%), rgb(204 124 141 / 7.6%),
+    rgb(197 121 150 / 5.8%), rgb(188 119 159 / 4.1%), rgb(180 117 170 / 2.6%),
+    rgb(170 116 181 / 1.3%), rgb(160 115 193 / 0.4%), rgb(150 115 205 / 0%);
   --dark-code-bg: #1b1b15;
   --dark-surface: #1f1f18;
   --dark-mark: #4a3f1e;
@@ -83,10 +101,7 @@
   --link: var(--light-text);
   --accent: var(--light-accent);
 
-  /* The front page's light (.banner::before), from its middle outwards: a
-     dawn, peach to pink to a little violet. On white one faint colour reads as
-     a stain and the accent as a pinkish grey; several read as a sky. */
-  --banner-light: rgb(255 185 115 / 23%), rgb(245 160 160 / 15%) 38%, rgb(190 160 225 / 9.5%) 66%;
+  --banner-light: var(--light-dawn);
   --code-bg: var(--light-code-bg);
   --surface: var(--light-surface);
   --mark: var(--light-mark);
@@ -117,7 +132,7 @@
     --link-rule: color-mix(in srgb, var(--dark-accent) 55%, var(--dark-rule-strong));
     --link: var(--dark-text);
     --accent: var(--dark-accent);
-    --banner-light: rgb(245 165 95 / 17%), rgb(225 115 115 / 10.5%) 38%, rgb(150 115 205 / 7%) 66%;
+    --banner-light: var(--dark-dawn);
     --code-bg: var(--dark-code-bg);
     --surface: var(--dark-surface);
     --mark: var(--dark-mark);
@@ -151,7 +166,7 @@
   --link-rule: color-mix(in srgb, var(--dark-accent) 55%, var(--dark-rule-strong));
   --link: var(--dark-text);
   --accent: var(--dark-accent);
-  --banner-light: rgb(245 165 95 / 17%), rgb(225 115 115 / 10.5%) 38%, rgb(150 115 205 / 7%) 66%;
+  --banner-light: var(--dark-dawn);
   --code-bg: var(--dark-code-bg);
   --surface: var(--dark-surface);
   --mark: var(--dark-mark);
@@ -3961,7 +3976,9 @@ h1 + .author-card {
  * clips anything wider than the screen, which on a phone is most of it.
  */
 .banner::before {
-  background: radial-gradient(closest-side, var(--banner-light), transparent);
+  /* Under a grain too fine to see, which keeps the screen's few shades of so
+     faint a light from showing as rings (scripts/draw-dawn.mjs). */
+  background: url('./grain.png'), radial-gradient(closest-side, var(--banner-light));
   content: '';
   height: 868px;
   left: 50%;

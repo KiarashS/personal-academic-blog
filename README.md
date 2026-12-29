@@ -2904,8 +2904,9 @@ page before the edges: a dawn of peach, pink and violet on the light theme,
 the same in embers on the dark one. The page opens without it, and it
 opens out from the butterfly as she lands, once a visit, and stays; with
 `home.butterfly` off it is there from the start. Only the front page has it; its
-colours, from the middle outwards, are `--banner-light` in global.css, and
-setting that to `transparent` in the three palette blocks takes it away.
+colours and strength are at the top of `scripts/draw-dawn.mjs`, which works out
+the blend and writes it into global.css, and `display: none` on
+`.banner::before` takes it away.
 
 `home.nameStyleRandom`, on by default, picks one of the two by chance on each
 visit, an even split. Both headings are written into the page, and a script in
