@@ -18,7 +18,7 @@ export const DAWNS = {
       [245, 160, 160],
       [190, 160, 225],
     ],
-    strength: 0.23,
+    strength: 0.28,
   },
   dark: {
     colours: [
