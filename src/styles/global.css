@@ -117,7 +117,7 @@
     --link-rule: color-mix(in srgb, var(--dark-accent) 55%, var(--dark-rule-strong));
     --link: var(--dark-text);
     --accent: var(--dark-accent);
-    --banner-light: color-mix(in oklab, var(--dark-accent) 5%, transparent);
+    --banner-light: rgb(245 165 95 / 17%), rgb(225 115 115 / 10.5%) 38%, rgb(150 115 205 / 7%) 66%;
     --code-bg: var(--dark-code-bg);
     --surface: var(--dark-surface);
     --mark: var(--dark-mark);
@@ -151,7 +151,7 @@
   --link-rule: color-mix(in srgb, var(--dark-accent) 55%, var(--dark-rule-strong));
   --link: var(--dark-text);
   --accent: var(--dark-accent);
-  --banner-light: color-mix(in oklab, var(--dark-accent) 5%, transparent);
+  --banner-light: rgb(245 165 95 / 17%), rgb(225 115 115 / 10.5%) 38%, rgb(150 115 205 / 7%) 66%;
   --code-bg: var(--dark-code-bg);
   --surface: var(--dark-surface);
   --mark: var(--dark-mark);
@@ -3943,8 +3943,10 @@ h1 + .author-card {
 
 /*
  * A soft light behind the name and the portrait, fading to the plain page
- * well before the edges: a dawn on the light theme, a dim lamplight of the
- * accent on the dark one (`--banner-light`). Only here; the blog and the posts
+ * well before the edges: a dawn on the light theme, the same in embers on the
+ * dark one (`--banner-light`). Muted text has to keep 4.5:1 on it, which the
+ * embers are close to: they are strong because a dark page hides a faint light,
+ * as it did the accent at 5% that was here before. Only here; the blog and the posts
  * keep the plain page. It is part of the banner, so it is centred on it at
  * every width, and it sits under the banner's words, so it changes no text's
  * colour.

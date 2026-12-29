@@ -2900,8 +2900,8 @@ the site's `title` when empty. Either way the heading's text is your full name,
 for a screen reader and a search engine.
 
 Behind the name and the portrait sits a soft light that fades to the plain
-page before the edges: a dawn of peach, pink and violet on the light theme, a
-dim lamplight of the accent on the dark one. The page opens without it, and it
+page before the edges: a dawn of peach, pink and violet on the light theme,
+the same in embers on the dark one. The page opens without it, and it
 opens out from the butterfly as she lands, once a visit, and stays; with
 `home.butterfly` off it is there from the start. Only the front page has it; its
 colours, from the middle outwards, are `--banner-light` in global.css, and
