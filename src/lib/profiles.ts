@@ -49,6 +49,8 @@ const SERVICES: Record<ProfileKey, Service> = {
   },
   arxiv: { label: 'arXiv', url: (id) => `https://arxiv.org/a/${id}` },
   github: { label: 'GitHub', url: (id) => `https://github.com/${id}` },
+  // A GitLab of your university's own is a full URL, as any value may be.
+  gitlab: { label: 'GitLab', url: (id) => `https://gitlab.com/${id}` },
   linkedin: {
     label: 'LinkedIn',
     // A profile path is `in/name`; a company or school is `company/name`, so a

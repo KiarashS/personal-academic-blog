@@ -50,6 +50,7 @@ export type ProfileKey =
   | 'semanticScholar'
   | 'arxiv'
   | 'github'
+  | 'gitlab'
   | 'linkedin'
   | 'mastodon'
   | 'bluesky'

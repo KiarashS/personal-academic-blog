@@ -15,6 +15,7 @@ const everything: Author = {
     semanticScholar: '1',
     arxiv: 'x_y_1',
     github: 'x',
+    gitlab: 'x',
     linkedin: 'x',
     mastodon: '@x@y.z',
     bluesky: 'x.bsky.social',

@@ -29,6 +29,7 @@ const BRAND = {
   semanticScholar: 'siSemanticscholar',
   arxiv: 'siArxiv',
   github: 'siGithub',
+  gitlab: 'siGitlab',
   mastodon: 'siMastodon',
   bluesky: 'siBluesky',
 };

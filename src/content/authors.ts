@@ -30,6 +30,7 @@ export const authors: Record<string, Author> = {
       // semanticScholar: '1741101',        // the number in the author URL
       // arxiv: 'soleimanzadeh_k_1',
       // github: 'KiarashS',
+      // gitlab: 'KiarashS',               // or 'https://git.example.edu/you'
       // linkedin: 'kiarash-soleimanzadeh', // or 'company/name'
       // mastodon: '@you@mathstodon.xyz',
       // bluesky: 'you.bsky.social',

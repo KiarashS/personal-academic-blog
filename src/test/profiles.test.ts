@@ -21,6 +21,7 @@ describe('profileLinks', () => {
         semanticScholar: '1741101',
         arxiv: 'lovelace_a_1',
         github: 'ada',
+        gitlab: 'ada',
         linkedin: 'ada-lovelace',
         bluesky: 'ada.bsky.social',
       },
@@ -31,6 +32,7 @@ describe('profileLinks', () => {
     expect(href(person, 'semanticScholar')).toBe('https://www.semanticscholar.org/author/1741101');
     expect(href(person, 'arxiv')).toBe('https://arxiv.org/a/lovelace_a_1');
     expect(href(person, 'github')).toBe('https://github.com/ada');
+    expect(href(person, 'gitlab')).toBe('https://gitlab.com/ada');
     expect(href(person, 'linkedin')).toBe('https://www.linkedin.com/in/ada-lovelace');
     expect(href(person, 'bluesky')).toBe('https://bsky.app/profile/ada.bsky.social');
   });
@@ -40,12 +42,14 @@ describe('profileLinks', () => {
       links: {
         orcid: 'https://orcid.org/0000-0002-1825-0097',
         github: 'https://github.com/ada',
+        gitlab: 'https://git.example.edu/ada',
         website: 'https://example.edu/~ada',
       },
     });
 
     expect(href(person, 'orcid')).toBe('https://orcid.org/0000-0002-1825-0097');
     expect(href(person, 'github')).toBe('https://github.com/ada');
+    expect(href(person, 'gitlab')).toBe('https://git.example.edu/ada');
     expect(href(person, 'website')).toBe('https://example.edu/~ada');
   });
 
@@ -194,6 +198,7 @@ describe('siteConfig.profileLinkKeys', () => {
           semanticScholar: 'x',
           arxiv: 'x',
           github: 'x',
+          gitlab: 'x',
           linkedin: 'x',
           mastodon: '@a@b.c',
           bluesky: 'x',
