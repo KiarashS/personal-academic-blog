@@ -4025,9 +4025,9 @@ h1 + .author-card {
 }
 
 /*
- * The same light once it has settled, drawn pixel by pixel so that it does not
- * fall into rings as the gradient does (src/lib/dawn.ts, which sets `data-dawn`
- * when it has). Opaque, so it is behind everything: a z-index below zero with
+ * The same light drawn pixel by pixel, so that it does not fall into rings as
+ * the gradient does (src/lib/dawn.ts, which sets `data-dawn` when it has). The
+ * gradient's animation runs on unseen, and is what the drawing follows. Opaque, so it is behind everything: a z-index below zero with
  * nothing around it that would hold it, straight on the page's own colour.
  */
 .dawn {

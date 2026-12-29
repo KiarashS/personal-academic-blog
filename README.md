@@ -1739,7 +1739,7 @@ links: {
   scholar: 'AbCdEfGhIjK',              // the `user=` value on your profile
   semanticScholar: '1741101',
   github: 'KiarashS',
-  gitlab: 'KiarashS',                  // or 'https://git.example.edu/you'
+  gitlab: 'Kiarash',                   // or 'https://git.example.edu/you'
   linkedin: 'kiarash-soleimanzadeh',   // or 'company/name'
   mastodon: '@you@mathstodon.xyz',
   bluesky: 'you.bsky.social',
@@ -2906,9 +2906,9 @@ the same in embers on the dark one. The page opens without it, and it
 opens out from the butterfly as she lands, once a visit, and stays; with
 `home.butterfly` off it is there from the start. Only the front page has it; its
 colours and strength are in `scripts/dawn.mjs`; run `node scripts/draw-dawn.mjs`
-after changing them, which writes the gradient in global.css from them. Once the
-light has settled `src/lib/dawn.ts` draws it again pixel by pixel, since a
-gradient this faint shows rings. `display: none` on `.banner::before` takes the
+after changing them, which writes the gradient in global.css from them. `src/lib/dawn.ts`
+draws it pixel by pixel, on the graphics card while it opens, since a gradient
+this faint shows rings. `display: none` on `.banner::before` takes the
 light away.
 
 `home.nameStyleRandom`, on by default, picks one of the two by chance on each
