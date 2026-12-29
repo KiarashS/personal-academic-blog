@@ -2899,11 +2899,12 @@ simply there for a reader who asks for less motion. `nameText` is the words,
 the site's `title` when empty. Either way the heading's text is your full name,
 for a screen reader and a search engine.
 
-Behind the name and the portrait sits a soft warm light that fades to the
-plain page before the edges: the butterfly's gold on the light theme, a dim
-lamplight of the accent on the dark one. Only the front page has it; it is
-`--banner-light` in global.css, and setting that to `transparent` in the three
-palette blocks takes it away.
+Behind the name and the portrait sits a soft light that fades to the plain
+page before the edges: a dawn of peach, pink and violet on the light theme, a
+dim lamplight of the accent on the dark one. It rises from below the screen as
+the page opens, once a visit, and stays. Only the front page has it; its
+colours, from the middle outwards, are `--banner-light` in global.css, and
+setting that to `transparent` in the three palette blocks takes it away.
 
 `home.nameStyleRandom`, on by default, picks one of the two by chance on each
 visit, an even split. Both headings are written into the page, and a script in

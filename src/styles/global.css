@@ -83,9 +83,10 @@
   --link: var(--light-text);
   --accent: var(--light-accent);
 
-  /* The front page's warm light (.banner::before): the butterfly's gold, since
-     the accent mixed into white comes out a pinkish grey, not warmth. */
-  --banner-light: rgb(245 190 70 / 11%);
+  /* The front page's light (.banner::before), from its middle outwards: a
+     dawn, peach to pink to a little violet. On white one faint colour reads as
+     a stain and the accent as a pinkish grey; several read as a sky. */
+  --banner-light: rgb(255 185 115 / 17%), rgb(245 160 160 / 11%) 38%, rgb(190 160 225 / 7%) 66%;
   --code-bg: var(--light-code-bg);
   --surface: var(--light-surface);
   --mark: var(--light-mark);
@@ -3941,12 +3942,17 @@ h1 + .author-card {
 }
 
 /*
- * A soft warm light behind the name and the portrait, fading to the plain
- * page well before the edges: gold on the light theme, a dim lamplight of the
+ * A soft light behind the name and the portrait, fading to the plain page
+ * well before the edges: a dawn on the light theme, a dim lamplight of the
  * accent on the dark one (`--banner-light`). Only here; the blog and the posts
  * keep the plain page. It is part of the banner, so it is centred on it at
- * every width and fades in with it, and it sits under the banner's words, so
- * it changes no text's colour: at its strongest it is 11% gold over the page.
+ * every width, and it sits under the banner's words, so it changes no text's
+ * colour.
+ *
+ * It rises: from below the screen when the page opens, to its place behind
+ * the name as the butterfly comes in, and then it is still. Once a visit, like
+ * the rest of the page's opening, and for a reader who asks for less motion it
+ * is there from the start.
  *
  * Far larger than the banner on purpose, so no edge of it can be seen; `.page`
  * clips anything wider than the screen, which on a phone is most of it.
@@ -3964,9 +3970,32 @@ h1 + .author-card {
      height, and its middle fell behind the cards. 7.5rem down is the middle of
      the banner when it is the name, the lines and the portrait alone. */
   top: min(50%, 7.5rem);
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   width: min(1540px, 196vw);
   z-index: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-front-seen]) .banner::before {
+    animation: banner-light-rise 2.8s cubic-bezier(0.45, 0.05, 0.3, 1) backwards;
+  }
+}
+
+@keyframes banner-light-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(62vh) scale(0.85);
+  }
+
+  45% {
+    opacity: 1;
+  }
+}
+
+/* On its way up the light is past the end of the page, which would otherwise
+   grow to hold it and give the front page something to scroll to. */
+.page:has(.banner) {
+  overflow-y: clip;
 }
 
 @media print, (forced-colors: active) {
