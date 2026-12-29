@@ -7,6 +7,7 @@ import { RoutedHtml } from '../components/RoutedHtml';
 import { resource, useResource } from '../lib/resource';
 import { Signature } from '../components/Signature';
 import { Butterfly } from '../components/Butterfly';
+import { Dawn } from '../components/Dawn';
 import { profileLinksFor, siteOwner } from '../lib/profiles';
 import { fillLatestPosts } from '../lib/latest-posts';
 import { posts } from '../lib/posts';
@@ -217,51 +218,56 @@ export function HomePage() {
   }, [nameStyleRandom]);
 
   return (
-    <div className="banner">
-      <div className="banner__text">
-        {nameStyleRandom
-          ? (['text', 'signature'] as const).map((as) => heading(as, true))
-          : heading(nameStyle, false)}
-        {siteConfig.home.butterfly ? (
-          <Butterfly
-            note={
-              siteConfig.home.butterflyNote.text.trim() ? siteConfig.home.butterflyNote : undefined
-            }
-          />
-        ) : null}
-        <p className="banner__tagline">{tagline}</p>
-        <HomeBody />
-        {links.length > 0 ? (
-          <ul
-            className={`banner__links banner__links--${style}`}
-            aria-label={`${siteConfig.title}: profiles and contact`}
-          >
-            {links.map((link) => (
-              <li key={`${link.key}:${link.href}`}>
-                <a
-                  className={style === 'icon' ? 'icon-chip' : undefined}
-                  href={link.href}
-                  {...(link.key === 'email'
-                    ? {}
-                    : { rel: 'me noopener noreferrer', target: '_blank' })}
-                  {...(style === 'icon' ? { 'data-tip': link.label } : {})}
-                >
-                  {style === 'label' ? null : <ProfileIcon of={link.key} />}
-                  {/* Kept in the markup when the mark stands alone: the name is
+    <>
+      <Dawn />
+      <div className="banner">
+        <div className="banner__text">
+          {nameStyleRandom
+            ? (['text', 'signature'] as const).map((as) => heading(as, true))
+            : heading(nameStyle, false)}
+          {siteConfig.home.butterfly ? (
+            <Butterfly
+              note={
+                siteConfig.home.butterflyNote.text.trim()
+                  ? siteConfig.home.butterflyNote
+                  : undefined
+              }
+            />
+          ) : null}
+          <p className="banner__tagline">{tagline}</p>
+          <HomeBody />
+          {links.length > 0 ? (
+            <ul
+              className={`banner__links banner__links--${style}`}
+              aria-label={`${siteConfig.title}: profiles and contact`}
+            >
+              {links.map((link) => (
+                <li key={`${link.key}:${link.href}`}>
+                  <a
+                    className={style === 'icon' ? 'icon-chip' : undefined}
+                    href={link.href}
+                    {...(link.key === 'email'
+                      ? {}
+                      : { rel: 'me noopener noreferrer', target: '_blank' })}
+                    {...(style === 'icon' ? { 'data-tip': link.label } : {})}
+                  >
+                    {style === 'label' ? null : <ProfileIcon of={link.key} />}
+                    {/* Kept in the markup when the mark stands alone: the name is
                       what a screen reader reads out, and what a tooltip shows
                       a reader who cannot place the mark. */}
-                  <span className={style === 'icon' ? 'visually-hidden' : undefined}>
-                    {link.label}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+                    <span className={style === 'icon' ? 'visually-hidden' : undefined}>
+                      {link.label}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        {avatar ? <Avatar src={avatar} /> : null}
+        <SelectedWork />
+        <HomeNews />
       </div>
-      {avatar ? <Avatar src={avatar} /> : null}
-      <SelectedWork />
-      <HomeNews />
-    </div>
+    </>
   );
 }

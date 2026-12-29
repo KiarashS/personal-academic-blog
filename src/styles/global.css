@@ -3976,9 +3976,7 @@ h1 + .author-card {
  * clips anything wider than the screen, which on a phone is most of it.
  */
 .banner::before {
-  /* Under a grain too fine to see, which keeps the screen's few shades of so
-     faint a light from showing as rings (scripts/draw-dawn.mjs). */
-  background: url('./grain.png'), radial-gradient(closest-side, var(--banner-light));
+  background: radial-gradient(closest-side, var(--banner-light));
   content: '';
   height: 868px;
   left: 50%;
@@ -4026,9 +4024,38 @@ h1 + .author-card {
   }
 }
 
+/*
+ * The same light once it has settled, drawn pixel by pixel so that it does not
+ * fall into rings as the gradient does (src/lib/dawn.ts, which sets `data-dawn`
+ * when it has). Opaque, so it is behind everything: a z-index below zero with
+ * nothing around it that would hold it, straight on the page's own colour.
+ */
+.dawn {
+  pointer-events: none;
+  position: absolute;
+  visibility: hidden;
+  z-index: -1;
+}
+
+.dawn:has(+ .banner[data-dawn]) {
+  visibility: visible;
+}
+
+.banner[data-dawn]::before {
+  visibility: hidden;
+}
+
+@media print, (forced-colors: active) {
+  .dawn {
+    display: none;
+  }
+}
+
 /* The light is taller than a short page, which would otherwise grow to hold it
-   and have something to scroll to. */
+   and have something to scroll to. It is also what the drawing of it is placed
+   in and cut off by. */
 .page:has(.banner) {
+  position: relative;
   overflow-y: clip;
 }
 

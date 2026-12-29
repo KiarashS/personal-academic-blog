@@ -1728,7 +1728,7 @@ which reads better in a search result than "Posts by X."
 
 An author's CV comes first in that row, from `cv:` on the record — a path
 under `public/` such as `/cv.pdf`, or a URL if it is hosted elsewhere. After it
-come the profiles: ORCID, Google Scholar, Semantic Scholar, arXiv, GitHub,
+come the profiles: ORCID, Google Scholar, Semantic Scholar, arXiv, GitHub, GitLab,
 LinkedIn, Mastodon, Bluesky and a website, in that order — identity first, then
 the indexes, then code and social — with the email last. Each value
 is either the bare id the service uses or a full URL:
@@ -1739,6 +1739,7 @@ links: {
   scholar: 'AbCdEfGhIjK',              // the `user=` value on your profile
   semanticScholar: '1741101',
   github: 'KiarashS',
+  gitlab: 'KiarashS',                  // or 'https://git.example.edu/you'
   linkedin: 'kiarash-soleimanzadeh',   // or 'company/name'
   mastodon: '@you@mathstodon.xyz',
   bluesky: 'you.bsky.social',
@@ -2904,9 +2905,11 @@ page before the edges: a dawn of peach, pink and violet on the light theme,
 the same in embers on the dark one. The page opens without it, and it
 opens out from the butterfly as she lands, once a visit, and stays; with
 `home.butterfly` off it is there from the start. Only the front page has it; its
-colours and strength are at the top of `scripts/draw-dawn.mjs`, which works out
-the blend and writes it into global.css, and `display: none` on
-`.banner::before` takes it away.
+colours and strength are in `scripts/dawn.mjs`; run `node scripts/draw-dawn.mjs`
+after changing them, which writes the gradient in global.css from them. Once the
+light has settled `src/lib/dawn.ts` draws it again pixel by pixel, since a
+gradient this faint shows rings. `display: none` on `.banner::before` takes the
+light away.
 
 `home.nameStyleRandom`, on by default, picks one of the two by chance on each
 visit, an even split. Both headings are written into the page, and a script in
