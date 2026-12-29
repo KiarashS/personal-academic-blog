@@ -240,6 +240,7 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
           flight = null;
           rest();
           ripple(to);
+          light(to);
         },
         () => {},
       );
@@ -269,6 +270,26 @@ export function Butterfly({ note }: { note?: { title: string; text: string } }) 
         ring.addEventListener('animationend', () => ring.remove(), { once: true });
         container.append(ring);
       });
+    };
+
+    /**
+     * The light behind the name opens from its body as it touches down
+     * (`.banner::before`), the first time it lands: the signature can be
+     * written again, but the page is lit once. Not if the light has already
+     * come up without it.
+     */
+    const light = (at: Point) => {
+      const banner = container.closest<HTMLElement>('.banner');
+      if (!banner || gone || 'lit' in banner.dataset) return;
+      const glow = getComputedStyle(banner, '::before');
+      if (Number(glow.opacity) > 0.05) return;
+      const frame = container.getBoundingClientRect();
+      const box = banner.getBoundingClientRect();
+      const x = frame.left + at.x - box.left - parseFloat(glow.left);
+      const y = frame.top + at.y - butterfly.offsetHeight * (FEET.y - 0.5) - box.top;
+      banner.style.setProperty('--lit-x', `${x}px`);
+      banner.style.setProperty('--lit-y', `${y - parseFloat(glow.top)}px`);
+      banner.dataset.lit = '';
     };
 
     /** Up and away to the top left, before the name is written again. */

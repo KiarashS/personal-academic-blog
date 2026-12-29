@@ -3949,10 +3949,11 @@ h1 + .author-card {
  * every width, and it sits under the banner's words, so it changes no text's
  * colour.
  *
- * It rises: from below the screen when the page opens, to its place behind
- * the name as the butterfly comes in, and then it is still. Once a visit, like
- * the rest of the page's opening, and for a reader who asks for less motion it
- * is there from the start.
+ * It comes with the butterfly: the page opens plain, and as she touches down
+ * the light opens out from her to its place behind the name, and then it is
+ * still. Once a visit, like the rest of the page's opening. With no butterfly,
+ * on a return, or for a reader who asks for less motion, it is there from the
+ * start.
  *
  * Far larger than the banner on purpose, so no edge of it can be seen; `.page`
  * clips anything wider than the screen, which on a phone is most of it.
@@ -3975,25 +3976,39 @@ h1 + .author-card {
   z-index: -1;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-front-seen]) .banner::before {
-    animation: banner-light-rise 2.8s cubic-bezier(0.45, 0.05, 0.3, 1) backwards;
+/* Waiting for her, then opening from her: Butterfly.tsx sets `data-lit` and
+   where she sits, measured from the light's own middle. Only with scripts on,
+   without which she never comes; and if fourteen seconds pass, longer than any
+   signature takes, the light comes up by itself. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :root:not([data-front-seen]) .banner:has(.butterfly)::before {
+    animation: banner-light-late 1.5s ease 14s backwards;
+  }
+
+  :root:not([data-front-seen]) .banner[data-lit]::before {
+    animation: banner-light-open 2.8s cubic-bezier(0.3, 0.1, 0.25, 1) backwards;
   }
 }
 
-@keyframes banner-light-rise {
+@keyframes banner-light-late {
   0% {
     opacity: 0;
-    transform: translateY(62vh) scale(0.85);
+  }
+}
+
+@keyframes banner-light-open {
+  0% {
+    opacity: 0;
+    transform: translate(var(--lit-x, 0), var(--lit-y, 0)) scale(0.06);
   }
 
-  45% {
+  22% {
     opacity: 1;
   }
 }
 
-/* On its way up the light is past the end of the page, which would otherwise
-   grow to hold it and give the front page something to scroll to. */
+/* The light is taller than a short page, which would otherwise grow to hold it
+   and have something to scroll to. */
 .page:has(.banner) {
   overflow-y: clip;
 }
