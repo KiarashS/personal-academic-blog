@@ -297,7 +297,6 @@ export function buildPost({ path, raw }: RawPost): BuiltPost {
       // On by default: only a written `false` takes the links away.
       share: data.share !== false,
       cite: data.cite !== false,
-      butterfly: data.butterfly !== false,
       font: sectionFont(data.font),
     },
     body: content,
@@ -443,11 +442,6 @@ export function shareWarnings(slug: string, written: unknown): string[] {
 /** The same for `cite`, which takes the "Cite this post" block away. */
 export function citeWarnings(slug: string, written: unknown): string[] {
   return switchWarnings(slug, 'cite', written, 'the citation block stays');
-}
-
-/** The same for `butterfly`, which keeps the butterfly from the end of the text. */
-export function butterflyWarnings(slug: string, written: unknown): string[] {
-  return switchWarnings(slug, 'butterfly', written, 'the butterfly still lands');
 }
 
 /**

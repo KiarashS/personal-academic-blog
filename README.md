@@ -61,7 +61,6 @@ license: CC BY 4.0 # optional: text and figures, if not the site's (Licence)
 unlisted: false # true: published at its address, left out of every list
 share: true # false: no Share section (share links, copy link, print)
 cite: true # false: no "Cite this post" block
-butterfly: true # false: no butterfly at the end of the text (The butterfly at the end of a post)
 comments: true # false: no thread; readonly: the thread, no box (Comments on a post)
 font: garamond # optional: the whole post in another face, below
 series: Running this blog # optional; groups multi-part posts
@@ -209,20 +208,6 @@ string in YAML, so the links stay and the build warns.
 `cite: false` works the same way for the "Cite this post" block under it, the
 post's citation as BibTeX, APA, IEEE and plain text: on by default, off only
 for a written `false`, and the build warns about anything else.
-
-### The butterfly at the end of a post
-
-When a reader gets to the end of a post's text, the front page's butterfly
-flies in from the right and settles just after the last word, at 30px. She
-comes once a visit to the post, and stays; scrolling back does not call her
-again. References and footnotes come after the end of the text, not before it.
-Where the text ends in something with no last word, such as a code block, a
-figure or a table, or its last line has no room left, she lands on the right
-of the rule under the post instead. For a reader who asks for less motion she
-is there already, and she is left out of print.
-
-`butterfly: false` in a post's frontmatter keeps her away from that post, and
-`postButterfly: false` in `src/site.config.ts` from all of them.
 
 ### Pagination
 

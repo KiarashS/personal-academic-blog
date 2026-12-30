@@ -583,12 +583,6 @@ export interface SiteConfig {
    */
   featuredPosts: number;
   /**
-   * The front page's butterfly at the end of every post, landing after the
-   * last word as the reader gets there. `butterfly: false` in a post's
-   * frontmatter keeps it from that one.
-   */
-  postButterfly: boolean;
-  /**
    * Switching a feature off removes its nav entry, its route and its
    * prerendered page — it is absent from the built site, not merely hidden.
    */
@@ -699,8 +693,6 @@ export const siteConfig: SiteConfig = {
   // Posts marked `featured: true` shown above the list on the blog's first
   // page, newest first; 0 for no section, their cards still marked.
   featuredPosts: 3,
-  // A butterfly lands at the end of a post when the reader gets there.
-  postButterfly: true,
   features: {
     // Off: the blog is the whole site and its index is the front page. On: the
     // front page is the site's own and the blog moves to /blog. See the README.

@@ -53,7 +53,6 @@ banner: /figures/rig.jpg  # optional; see below
 comments: true            # optional; false, or readonly
 share: true               # optional; false hides the share links
 cite: true                # optional; false hides "Cite this post"
-butterfly: true           # optional; false: no butterfly at the end
 font: garamond            # optional; the whole post in another face
 numbered: false           # true numbers the sections 1, 1.1, 1.1.1
 numberWithin: post        # section counts equations, figures as (2.1), Figure 2.1
@@ -109,9 +108,6 @@ the build says why.
 `cite: false` does the same for the "Cite this post" block under it, the
 BibTeX, APA, IEEE and plain-text citations. It too is on unless a post says
 `false`.
-
-`butterfly: false` keeps the butterfly from landing at the end of the text,
-for a post it would not suit.
 
 ### Banners
 

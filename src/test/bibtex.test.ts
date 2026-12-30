@@ -17,7 +17,6 @@ const post = (overrides: Partial<Post> = {}): Post => ({
   unlisted: false,
   share: true,
   cite: true,
-  butterfly: true,
   headings: [],
   ...overrides,
 });

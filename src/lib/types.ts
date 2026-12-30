@@ -275,11 +275,6 @@ export interface PostFrontmatter {
    */
   cite?: boolean;
   /**
-   * The butterfly that lands at the end of the text when a reader gets there.
-   * On unless this is `false`, or `siteConfig.postButterfly` is.
-   */
-  butterfly?: boolean;
-  /**
    * Sets the whole post, title included, in one of the faces in
    * `src/lib/fonts.ts`: `font: garamond`. Left out, the body face.
    */
@@ -372,8 +367,6 @@ export interface PostMeta {
   share: boolean;
   /** See `PostFrontmatter.cite`. */
   cite: boolean;
-  /** See `PostFrontmatter.butterfly`; the site's own switch is separate. */
-  butterfly: boolean;
   /** See `PostFrontmatter.font`; absent for the body face. */
   font?: SectionFontName;
   headings: Heading[];
