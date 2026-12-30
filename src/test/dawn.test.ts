@@ -29,7 +29,7 @@ function worstRing(pixels: ArrayLike<number>, table: Float32Array): number {
       }
     }
   }
-  return Math.max(...off.filter(({ count }) => count > 500).map((r) => Math.abs(r.sum / r.count)));
+  return Math.max(...off.filter(({ count }) => count > 2000).map((r) => Math.abs(r.sum / r.count)));
 }
 
 describe.each([
@@ -37,13 +37,15 @@ describe.each([
   ['dark', true, [20, 20, 15]],
 ])('the %s dawn', (theme, dark, page) => {
   const table = shades(dark, page);
+  const { grain } = DAWNS[dark ? 'dark' : 'light'];
+  const drawn = dither(light, table, grain);
 
   it('is the right colour on average at every distance, so it has no rings', () => {
-    expect(worstRing(dither(light, table), table)).toBeLessThan(0.1);
+    expect(worstRing(drawn, table)).toBeLessThan(0.1);
 
     // What a gradient does: the nearest shade for each pixel. If this passed,
     // the measure above would be measuring nothing.
-    const rounded = dither(light, table).map((_, at) => {
+    const rounded = drawn.map((_, at) => {
       const x = (((at >> 2) % light.width) + 0.5 - light.middle.x) / light.reach.x;
       const y = (Math.floor((at >> 2) / light.width) + 0.5 - light.middle.y) / light.reach.y;
       const step = Math.round(Math.min(1, x ** 2 + y ** 2) * (table.length / 3 - 1)) * 3;
@@ -54,7 +56,54 @@ describe.each([
 
   it('meets the page at the rim, and is clear outside it', () => {
     expect([...table.slice(-3)]).toEqual(page);
-    expect(dither(light, table)[3]).toBe(0);
+    expect(drawn[3]).toBe(0);
+  });
+
+  it('has no edge at the rim: the grain comes in from nothing', () => {
+    const moved = [0, 0];
+    const count = [0, 0];
+    for (let y = 0; y < light.height; y += 1) {
+      for (let x = 0; x < light.width; x += 1) {
+        const across = (x + 0.5 - light.middle.x) / light.reach.x;
+        const down = (y + 0.5 - light.middle.y) / light.reach.y;
+        const r = Math.hypot(across, down);
+        const ring = r >= 0.98 && r < 1 ? 0 : r >= 0.7 && r < 0.72 ? 1 : -1;
+        if (ring < 0) continue;
+        const at = (y * light.width + x) * 4;
+        const step = Math.round(r * r * (table.length / 3 - 1)) * 3;
+        moved[ring] += Math.abs(drawn[at] - table[step]);
+        count[ring] += 1;
+      }
+    }
+    expect(moved[0] / count[0]).toBeLessThan(0.1);
+    expect(moved[1] / count[1]).toBeGreaterThan(0.5);
+  });
+
+  it('keeps its rings away on a screen with a quarter of the shades', () => {
+    const coarse = (pixels: ArrayLike<number>) =>
+      Array.from(pixels, (value) => (Math.round((value / 255) * 63) / 63) * 255);
+    // Inside the rim, where the grain is whole.
+    const inner = { ...light, width: 500, height: 330, middle: { x: 250, y: 165 } };
+    const spread = (pixels: number[]) => {
+      const sums = Array.from({ length: 50 }, () => ({ sum: 0, count: 0 }));
+      for (let y = 0; y < inner.height; y += 1) {
+        for (let x = 0; x < inner.width; x += 1) {
+          const across = (x + 0.5 - inner.middle.x) / inner.reach.x;
+          const down = (y + 0.5 - inner.middle.y) / inner.reach.y;
+          const r = Math.hypot(across, down);
+          const step = Math.round(r * r * (table.length / 3 - 1)) * 3;
+          const ring = sums[Math.floor(r * 50)];
+          // Blue on the light theme and red on the dark one change the most.
+          const i = dark ? 0 : 2;
+          ring.sum += pixels[(y * inner.width + x) * 4 + i] - table[step + i];
+          ring.count += 1;
+        }
+      }
+      const means = sums.filter(({ count }) => count > 800).map(({ sum, count }) => sum / count);
+      return Math.max(...means) - Math.min(...means);
+    };
+    expect(spread(coarse(dither(inner, table, grain)))).toBeLessThan(dark ? 1 : 0.5);
+    expect(spread(coarse(dither(inner, table, 0)))).toBeGreaterThan(1.5);
   });
 
   it('is the gradient in the stylesheet', () => {

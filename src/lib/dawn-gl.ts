@@ -1,12 +1,14 @@
 import type { Light } from './dawn';
+import { RIM, STARTS, TILE, WHITE, grain } from './grain';
 
 /**
  * The front page's light on the graphics card, for while it opens.
  *
  * `dither` in dawn.ts takes some tens of milliseconds over a large screen,
  * which is nothing once and too long for every frame. This is the same sum in
- * a shader: the exact colour from the same table, moved by up to a shade at
- * random, then rounded. The noise is thrown again for each frame.
+ * a shader: the exact colour from the same table, moved by the same grain, then
+ * rounded. The grain stays where it is as the light moves under it, so nothing
+ * shimmers, and the light at rest takes over from the last frame unseen.
  */
 
 const VERTEX = `#version 300 es
@@ -15,26 +17,31 @@ void main() {
   gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0);
 }`;
 
+/** Written out where it is used: as an array in the shader, WebKit read each entry as the first. */
+const start = (i: number) => `ivec2(${STARTS[i].join(', ')})`;
+
 const FRAGMENT = `#version 300 es
 precision highp float;
-precision highp int;
 precision highp sampler2D;
 uniform sampler2D table;
+uniform sampler2D grain;
+uniform float spread;
 uniform vec2 middle;
 uniform vec2 reach;
 uniform float height;
 uniform vec3 page;
 uniform float strength;
-uniform uint throwing;
 out vec4 pixel;
 
-// PCG3D (Jarzynski and Olano, 2020): three random numbers from three whole ones.
-uvec3 pcg(uvec3 v) {
-  v = v * 1664525u + 1013904223u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  v ^= v >> 16u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  return v;
+// Down from the top left corner, as the light at rest is drawn.
+float even(ivec2 start) {
+  ivec2 at = ivec2(gl_FragCoord.x, height - gl_FragCoord.y) + start;
+  return texelFetch(grain, at % ${TILE}, 0).r;
+}
+
+float peaked(ivec2 start) {
+  float value = even(start);
+  return sign(value) * (1.0 - sqrt(1.0 - 2.0 * abs(value)));
 }
 
 void main() {
@@ -45,15 +52,17 @@ void main() {
   int step = int(distance * last);
   vec3 lit = mix(texelFetch(table, ivec2(step, 0), 0).rgb,
                  texelFetch(table, ivec2(step + 1, 0), 0).rgb, fract(distance * last));
-  uvec3 dice = pcg(uvec3(gl_FragCoord.xy, throwing));
-  vec3 noise = (vec3(dice >> 16u) - vec3(dice & 0xffffu)) / 65536.0;
-  pixel = vec4(floor(mix(page, lit, strength) + noise + 0.5) / 255.0, 1.0);
+  vec3 exact = mix(page, lit, strength);
+  float grown = spread * min(1.0, (1.0 - distance) * float(${RIM}));
+  vec3 noise = vec3(even(${start(0)}), even(${start(2)}), even(${start(4)}))
+    + vec3(peaked(${start(1)}), peaked(${start(3)}), peaked(${start(5)})) * min(vec3(grown), ${WHITE} - exact);
+  pixel = vec4(floor(exact + noise + 0.5) / 255.0, 1.0);
 }`;
 
 export interface Painter {
   canvas: HTMLCanvasElement;
-  /** The colours by squared distance, as `shades` gives them, and the page's own. */
-  colours(table: Float32Array, page: number[]): void;
+  /** The colours by squared distance, as `shades` gives them, the page's own, and the grain. */
+  colours(table: Float32Array, page: number[], spread: number): void;
   /** One picture of the light, `strength` of the way from the page's colour to its own. */
   paint(light: Light, strength: number): void;
   release(): void;
@@ -91,21 +100,29 @@ export function createPainter(): Painter | null {
     height: at('height'),
     page: at('page'),
     strength: at('strength'),
-    throwing: at('throwing'),
+    spread: at('spread'),
   };
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  let throwing = 0;
+  const texture = (unit: number) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  };
+  texture(1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, TILE, TILE, 0, gl.RED, gl.FLOAT, grain());
+  gl.uniform1i(at('grain'), 1);
+  // Last, so that it is the one `colours` fills.
+  texture(0);
 
   return {
     canvas,
-    colours(table, page) {
+    colours(table, page, spread) {
       const count = table.length / 3;
       const texels = new Float32Array(count * 4);
       for (let i = 0; i < count; i += 1) texels.set(table.subarray(i * 3, i * 3 + 3), i * 4);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, count, 1, 0, gl.RGBA, gl.FLOAT, texels);
       gl.uniform3f(places.page, page[0], page[1], page[2]);
+      gl.uniform1f(places.spread, spread);
     },
     paint({ width, height, middle, reach, scale }, strength) {
       if (canvas.width !== width || canvas.height !== height) {
@@ -117,7 +134,6 @@ export function createPainter(): Painter | null {
       gl.uniform2f(places.reach, reach.x * scale, reach.y * scale);
       gl.uniform1f(places.height, height);
       gl.uniform1f(places.strength, strength);
-      gl.uniform1ui(places.throwing, (throwing += 1));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     release() {

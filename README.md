@@ -2901,14 +2901,15 @@ the site's `title` when empty. Either way the heading's text is your full name,
 for a screen reader and a search engine.
 
 Behind the name and the portrait sits a soft light that fades to the plain
-page before the edges: a dawn of peach, pink and violet on the light theme,
-the same in embers on the dark one. The page opens without it, and it
+page before the edges: a dawn of peach and rose on the light theme, the same
+in embers on the dark one. The page opens without it, and it
 opens out from the butterfly as she lands, once a visit, and stays; with
 `home.butterfly` off it is there from the start. Only the front page has it; its
 colours and strength are in `scripts/dawn.mjs`; run `node scripts/draw-dawn.mjs`
 after changing them, which writes the gradient in global.css from them. `src/lib/dawn.ts`
 draws it pixel by pixel, on the graphics card while it opens, since a gradient
-this faint shows rings. `display: none` on `.banner::before` takes the
+this faint shows rings; the `grain` in the same file is what keeps them away on
+screens that show fewer shades. `display: none` on `.banner::before` takes the
 light away.
 
 `home.nameStyleRandom`, on by default, picks one of the two by chance on each

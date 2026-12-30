@@ -1,6 +1,7 @@
 export interface Dawn {
   colours: number[][];
   strength: number;
+  grain: number;
 }
 
 export declare const DAWNS: { light: Dawn; dark: Dawn };
