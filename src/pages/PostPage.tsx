@@ -6,6 +6,7 @@ import { LicenseName } from '../components/LicenseName';
 import { Comments } from '../components/Comments';
 import { commentTerm, commentsShown } from '../lib/comments';
 import { PostBody } from '../components/PostBody';
+import { PostButterfly } from '../components/PostButterfly';
 import { PublicationNote } from '../components/PublicationNote';
 import { ContentsButton } from '../components/ContentsButton';
 import { ContentsRail } from '../components/ContentsRail';
@@ -34,6 +35,7 @@ import { canonicalUrl } from '../lib/urls';
 import { NotFoundPage } from './NotFoundPage';
 import { postPath } from '../lib/routes';
 import { fontClass } from '../lib/fonts';
+import { siteConfig } from '../site.config';
 
 export function PostPage() {
   const { slug } = useParams();
@@ -138,6 +140,7 @@ export function PostPage() {
             which keeps the page the reader came from until this one has its
             text, rather than showing the heading over "Loading…". */}
         <PostBody slug={post.slug} />
+        {siteConfig.postButterfly && post.butterfly ? <PostButterfly key={post.slug} /> : null}
       </div>
 
       {tags.length > 0 ? (

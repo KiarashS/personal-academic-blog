@@ -24,6 +24,7 @@ import {
   buildPost,
   dateProblems,
   todayUtc,
+  butterflyWarnings,
   citeWarnings,
   featuredSectionWarnings,
   shareWarnings,
@@ -509,6 +510,7 @@ export function markdown(options: MarkdownPluginOptions = {}): Plugin {
         ),
         ...shareWarnings(built.meta.slug, frontmatter.share),
         ...citeWarnings(built.meta.slug, frontmatter.cite),
+        ...butterflyWarnings(built.meta.slug, frontmatter.butterfly),
         ...tagWarnings(built.meta.slug, frontmatter.tags),
         ...postFontWarnings(built.meta.slug, frontmatter.font),
         ...numberWithinWarnings(built.meta.slug, frontmatter),
@@ -570,6 +572,7 @@ export function markdown(options: MarkdownPluginOptions = {}): Plugin {
             unlisted: false,
             share: false,
             cite: false,
+            butterfly: false,
             headings: [],
             links: [],
           };

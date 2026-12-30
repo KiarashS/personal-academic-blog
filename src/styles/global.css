@@ -4630,6 +4630,19 @@ h1 + .author-card {
   }
 }
 
+.post-butterfly {
+  position: relative;
+}
+
+/* At the end of a post (PostButterfly.tsx): smaller, in proportion to the
+   text, and nothing to point at. */
+.post-butterfly .butterfly,
+.post-butterfly .butterfly[data-state='resting'] {
+  cursor: default;
+  pointer-events: none;
+  width: 30px;
+}
+
 .butterfly__vein {
   fill: none;
   stroke: #111;
@@ -5603,6 +5616,7 @@ h1 + .author-card {
   .mobile-nav__toggle,
   .mobile-nav__panel,
   .shortcuts,
+  .post-butterfly,
   .comments,
   .post-nav,
   .pagination,

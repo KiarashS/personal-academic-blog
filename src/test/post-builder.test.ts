@@ -10,6 +10,7 @@ import {
   seriesParts,
   slugFromPath,
   tableOfContents,
+  butterflyWarnings,
   citeWarnings,
   readTags,
   shareWarnings,
@@ -39,6 +40,7 @@ function meta(overrides: Partial<PostMeta>): PostMeta {
     unlisted: false,
     share: true,
     cite: true,
+    butterfly: true,
     headings: [],
     ...overrides,
   };
@@ -283,6 +285,17 @@ describe('cite', () => {
     );
     expect(citeWarnings('p', false)).toEqual([]);
     expect(citeWarnings('p', undefined)).toEqual([]);
+  });
+});
+
+describe('butterfly', () => {
+  it('lands unless the frontmatter says false', () => {
+    const off = buildPost(post('a.md', '---\ntitle: A\nbutterfly: false\n---\nBody.'));
+    const none = buildPost(post('b.md', '---\ntitle: B\n---\nBody.'));
+    expect(off.meta.butterfly).toBe(false);
+    expect(none.meta.butterfly).toBe(true);
+    expect(butterflyWarnings('p', 'no')[0]).toContain('`butterfly: "no"` is not true or false');
+    expect(butterflyWarnings('p', false)).toEqual([]);
   });
 });
 

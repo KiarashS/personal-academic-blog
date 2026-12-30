@@ -34,4 +34,15 @@ describe('flightPath', () => {
     expect(calm[0]).toMatchObject({ x: from.x, y: from.y });
     expect(calm[20]).toMatchObject({ x: to.x, y: to.y });
   });
+
+  it('flies in from the right as well, facing left until it settles', () => {
+    const right = flightPath({ x: 900, y: 50 }, to);
+    expect(right[0]).toMatchObject({ x: 900, y: 50 });
+    expect(right[90]).toMatchObject({ x: to.x, y: to.y, rotate: REST_TILT });
+    expect(right[10].rotate).toBeLessThan(0);
+    for (let i = 1; i < right.length; i++) {
+      expect(right[i].x).toBeLessThan(right[i - 1].x + 8);
+      expect(Math.abs(right[i].rotate - right[i - 1].rotate)).toBeLessThan(25);
+    }
+  });
 });
